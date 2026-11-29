@@ -627,3 +627,6 @@ html.i18n-pending body { visibility: hidden; }
 .grupo--categoria:not([hidden]) { animation: desplegar .3s ease; }
 @keyframes desplegar { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 @media (max-width: 760px) { .categorias { gap: 14px; } .categoria { flex-basis: 100%; max-width: none; padding: 16px 14px 14px; } .categoria__nombre { font-size: 32px; } }
+
+.codigo-aviso p.codigo-aviso__nota { font-size: 22px; margin-top: 10px; }
+@media (max-width: 760px) { .codigo-aviso p.codigo-aviso__nota { font-size: 20px; } }
