@@ -42,23 +42,303 @@
 
 <main class="pagina">
   <h1 class="titulo-pagina titulo-pagina--medio">ALOJAMIENTO Y VIAJE</h1>
-  <div class="rejilla">
-    <article class="tarjeta girada-1">
-      <h2>Hoteles recomendados</h2>
-      <p>[Nombre del hotel], a [distancia] del Palacio Carrascalino. Reserva antes del [fecha] mencionando "Boda María y Sabas".</p>
-    </article>
-    <article class="tarjeta girada-2">
-      <h2>Cómo moveros</h2>
-      <p>El aeropuerto más cercano es [Aeropuerto]. Habrá transporte entre Salamanca y el Palacio Carrascalino el día de la boda — más detalles próximamente.</p>
-    </article>
-    <article class="tarjeta tarjeta--rosa girada-3">
-      <h2>Qué ver en Salamanca</h2>
-      <p>Si venís con tiempo, la Plaza Mayor y la Universidad de Salamanca están a un paseo de la Catedral Vieja.</p>
-    </article>
-  </div>
+
+  <section class="tarjeta intro-aloj">
+    <h2>¿Te ayudamos con el alojamiento?</h2>
+    <p class="intro-aloj__lema">Un finde en Salamanca y, de paso, vienes a nuestra boda.</p>
+    <p>No podemos estar más ilusionados de que vengáis a compartir este día con nosotros. Para ayudaros, hemos buscado algunas alternativas de alojamiento que creemos que pueden estar bien. ¡No dudéis en preguntarnos cualquier cosa!</p>
+    <h3 class="etiqueta">COSAS IMPORTANTES</h3>
+    <ul>
+      <li>Todas las búsquedas incluyen las noches del <strong>viernes y el sábado</strong>.</li>
+      <li>Los precios son <strong>orientativos</strong>: una media comparando buscadores y las distintas opciones de cada alojamiento.</li>
+      <li>Las distancias son las que marca Google Maps hasta la catedral. Añadidle un par de minutillos con tacones, que el suelo es de adoquines.</li>
+      <li>Son solo algunos de los muchos que hay: no quiere decir que no haya mejores, solo los que más nos han gustado.</li>
+      <li>Los descuentos que hemos conseguido se indican en cada alojamiento.</li>
+    </ul>
+    <nav class="saltos" aria-label="Tipos de alojamiento">
+      <a class="btn btn--ghost btn--peq" href="#hoteles">Hoteles</a>
+      <a class="btn btn--ghost btn--peq" href="#albergues">Albergues y hostales</a>
+      <a class="btn btn--ghost btn--peq" href="#apartamentos">Apartamentos</a>
+      <a class="btn btn--ghost btn--peq" href="#como-llegar">Cómo llegar</a>
+    </nav>
+  </section>
+
+  <section class="grupo" id="hoteles">
+    <h2 class="subtitulo-seccion">HOTELES</h2>
+    <div class="rejilla">
+      <article class="tarjeta aloj">
+        <span class="etiqueta">4 ESTRELLAS SUP.</span>
+        <h3>Hotel Melibea</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>8,1 · 2.766 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>270 €</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>3 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>No</dd></div>
+        </dl>
+        
+        <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://gaiarooms.com/en/salamanca/hotel-melibea/" target="_blank" rel="noopener">Ver alojamiento</a></div>
+      </article>
+      <article class="tarjeta aloj">
+        <span class="etiqueta">2 ESTRELLAS</span>
+        <h3>Hotel Microtel Placentinos</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>8,7 · 1.032 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>200 €</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>4 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>No</dd></div>
+        </dl>
+        <div class="descuento"><span class="descuento__etq">DESCUENTO</span><strong>−5 %</strong> llamando al <a href="tel:+34923281531">923 28 15 31</a> de parte de <strong>María Izquierdo</strong>.<br><strong>−10 %</strong> si reserváis ocho habitaciones.</div>
+        <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://www.booking.com/hotel/es/microtel-placentinos.html" target="_blank" rel="noopener">Ver alojamiento</a></div>
+      </article>
+    </div>
+
+    <div class="tarjeta tarjeta--rosa codigo-aviso">
+      <span class="etiqueta">−15 % EN CUALQUIERA DE ESTOS TRES</span>
+      <p>Usad el código <span class="codigo">BODAMASEB</span> <button class="btn-copiar" type="button" data-copiar="BODAMASEB">Copiar</button> al reservar en su página web.</p>
+    </div>
+    <div class="rejilla">
+      <article class="tarjeta aloj">
+        <span class="etiqueta">3 ESTRELLAS</span>
+        <h3>Ikonik Plaza Mercado</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>8,5 · 2.636 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>300 €</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>6 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>Sí (15 €/día)</dd></div>
+        </dl>
+        
+        <div class="aloj__acciones"><a class="btn btn--peq" href="https://www.eurostarshotels.com/ikonik-plaza-mercado.html" target="_blank" rel="noopener">Reservar con el código</a></div>
+      </article>
+      <article class="tarjeta aloj">
+        <span class="etiqueta">4 ESTRELLAS</span>
+        <h3>Exe Salamanca</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>8,7 · 2.608 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>300 €</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>15 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>Sí (15 €/día)</dd></div>
+        </dl>
+        
+        <div class="aloj__acciones"><a class="btn btn--peq" href="https://www.eurostarshotels.com/exe-salamanca.html" target="_blank" rel="noopener">Reservar con el código</a></div>
+      </article>
+      <article class="tarjeta aloj">
+        <span class="etiqueta">4 ESTRELLAS</span>
+        <h3>Eurostars Las Claras</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>9,1 · 2.859 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>350 €</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>8 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>Sí (15 €/día)</dd></div>
+        </dl>
+        
+        <div class="aloj__acciones"><a class="btn btn--peq" href="https://www.eurostarshotels.com/eurostars-las-claras.html" target="_blank" rel="noopener">Reservar con el código</a></div>
+      </article>
+    </div>
+
+    <h3 class="subtitulo-grupo">Otros hoteles (sin descuento)</h3>
+    <div class="rejilla">
+      <article class="tarjeta aloj">
+        <span class="etiqueta">3 ESTRELLAS</span>
+        <h3>Hotel San Pablo</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>8,1 · 5.512 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>180 €</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>7 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>No</dd></div>
+        </dl>
+        
+        <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://www.booking.com/searchresults.es.html?ss=Hotel+San+Pablo%2C+Salamanca" target="_blank" rel="noopener">Buscar en Booking</a></div>
+      </article>
+      <article class="tarjeta aloj">
+        <span class="etiqueta">4 ESTRELLAS SUP.</span>
+        <h3>Soho Boutique Salamanca</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>8 · 3.146 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>220 €</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>6 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>Sí (16,50 €/noche)</dd></div>
+        </dl>
+        
+        <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://www.booking.com/hotel/es/husaplazadelangel.html" target="_blank" rel="noopener">Ver alojamiento</a></div>
+      </article>
+      <article class="tarjeta aloj">
+        <span class="etiqueta">4 ESTRELLAS SUP.</span>
+        <h3>Sercotel Puerta de la Catedral</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>9 · 3.566 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>280 €</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>4 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>Sí</dd></div>
+        </dl>
+        
+        <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://www.sercotelhoteles.com/en/hotel-sercotel-puerta-de-la-catedral" target="_blank" rel="noopener">Ver alojamiento</a></div>
+      </article>
+      <article class="tarjeta aloj">
+        <span class="etiqueta">2 ESTRELLAS</span>
+        <h3>Salamanca Luxury Plaza</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>9,3 · 839 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>300–370 €</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>5 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>No</dd></div>
+        </dl>
+        
+        <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://www.booking.com/hotel/es/salamanca-luxury-plaza-salamanca.html" target="_blank" rel="noopener">Ver alojamiento</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="grupo" id="albergues">
+    <h2 class="subtitulo-seccion">ALBERGUES Y HOSTALES</h2>
+    <div class="rejilla">
+      <article class="tarjeta aloj">
+        
+        <h3>Revolutum Hostel</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>7,7 · 2.469 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>120 € (habitación y baño privados)</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>4 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>No</dd></div>
+        </dl>
+        <div class="descuento"><span class="descuento__etq">DESCUENTO</span><strong>−10 %</strong> reservando desde el enlace de descuento.</div>
+        <div class="aloj__acciones"><a class="btn btn--peq" href="https://us2.cloudbeds.com/reservation/CC1k7M#promo=10PORCIENTODEDESCUENTOBODAMARIAIZQUIERDOOCTUBRE2026" target="_blank" rel="noopener">Reservar con −10 %</a><a class="btn btn--ghost btn--peq" href="https://www.booking.com/hotel/es/revolutum-hostel.html" target="_blank" rel="noopener">Ver alojamiento</a></div>
+      </article>
+      <article class="tarjeta aloj">
+        
+        <h3>Hostería Sara by gaiarooms</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>7,4 · 2.088 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>190 € (habitación y baño privados)</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>3 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>No (tienen acuerdos con otros)</dd></div>
+        </dl>
+        
+        <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://gaiarooms.com/en/salamanca/hosteria-sara/" target="_blank" rel="noopener">Ver alojamiento</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="grupo" id="apartamentos">
+    <h2 class="subtitulo-seccion">APARTAMENTOS</h2>
+    <div class="rejilla">
+      <article class="tarjeta aloj aloj--ancha tarjeta--rosa">
+        <span class="etiqueta">PRECIOS ESPECIALES PARA VOSOTROS</span>
+        <h3>Inés Luna Suites</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>9,3 · 1.871 opiniones</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>7 min a pie</dd></div>
+        </dl>
+        <div class="precios">
+          <div>
+            <h4>Apartamento individual</h4>
+            <p class="precios__nota">Hasta 3 personas · habitación, sofá cama y un baño</p>
+            <table>
+              <tr><th>2 personas</th><td><strong>193,80 €</strong> <s>228 €</s></td></tr>
+              <tr><th>3 personas</th><td><strong>231 €</strong> <s>272 €</s></td></tr>
+            </table>
+          </div>
+          <div>
+            <h4>Apartamento doble</h4>
+            <p class="precios__nota">Hasta 5 personas · dos habitaciones, sofá cama y dos baños</p>
+            <table>
+              <tr><th>3 personas</th><td><strong>282 €</strong> <s>332 €</s></td></tr>
+              <tr><th>4 personas</th><td><strong>319 €</strong> <s>376 €</s></td></tr>
+              <tr><th>5 personas</th><td><strong>353,60 €</strong> <s>416 €</s></td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="descuento"><span class="descuento__etq">CÓMO RESERVAR</span>Llama al <a href="tel:+34608899922">608 899 922</a> y di que vas de parte de <strong>María Izquierdo</strong> para su boda.</div>
+        <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://www.booking.com/hotel/es/ines-luna-suites.html" target="_blank" rel="noopener">Ver alojamiento</a></div>
+      </article>
+      <article class="tarjeta aloj">
+        <span class="etiqueta">VARIOS APARTAMENTOS</span>
+        <h3>Apartamentos El Mirador del Poeta</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>9,5 · 364 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>240 €</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>5 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>No</dd></div>
+        </dl>
+        <div class="descuento"><span class="descuento__etq">DESCUENTO</span><strong>−5 %</strong> llamando al <a href="tel:+34923281531">923 28 15 31</a> de parte de <strong>María Izquierdo</strong>.</div>
+        <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://www.booking.com/hotel/es/el-mirador-del-poeta.html" target="_blank" rel="noopener">Ver alojamiento</a></div>
+      </article>
+      <article class="tarjeta aloj">
+        
+        <h3>Apartamentos Celestina by gaiarooms</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>8,9 · 1.462 opiniones</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>3 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>Sí</dd></div>
+          <div class="fila"><dt>APARTAMENTO 2 PERSONAS</dt><dd>250 €</dd></div>
+          <div class="fila"><dt>APARTAMENTO 4 PERSONAS</dt><dd>340 €</dd></div>
+        </dl>
+        
+        <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://www.booking.com/hotel/es/apartamentos-celestina-by-gaiarooms.html" target="_blank" rel="noopener">Ver alojamiento</a></div>
+      </article>
+      <article class="tarjeta aloj">
+        <span class="etiqueta">4 ADULTOS POR APARTAMENTO</span>
+        <h3>Apartamentos Living Libreros</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>9,6 · 145 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>198 € las dos noches</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>3 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>Incluido</dd></div>
+          <div class="fila"><dt>ESTANCIA MÍNIMA</dt><dd>Dos noches</dd></div>
+        </dl>
+        
+        <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://www.booking.com/searchresults.es.html?ss=Living+Libreros%2C+Salamanca" target="_blank" rel="noopener">Buscar en Booking</a></div>
+      </article>
+      <article class="tarjeta aloj">
+        <span class="etiqueta">2 DORMITORIOS · HASTA 6 PERSONAS</span>
+        <h3>Apartamentos Pozo Amarillo</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>9,9 · 126 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>400–450 €</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>8 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>No</dd></div>
+        </dl>
+        
+        <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://www.booking.com/hotel/es/apartamentos-pozo-amarillo.html" target="_blank" rel="noopener">Ver alojamiento</a></div>
+      </article>
+      <article class="tarjeta aloj">
+        
+        <h3>Prisma Suites</h3>
+        <dl>
+          <div class="fila"><dt>NOTA EN BOOKING</dt><dd>9,9 · 126 opiniones</dd></div>
+          <div class="fila"><dt>PRECIO ORIENTATIVO</dt><dd>250 €</dd></div>
+          <div class="fila"><dt>A LA CATEDRAL</dt><dd>8 min a pie</dd></div>
+          <div class="fila"><dt>PARKING</dt><dd>Sí (16,50 €/día)</dd></div>
+        </dl>
+        
+        <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://www.booking.com/searchresults.es.html?ss=Prisma+Suites%2C+Salamanca" target="_blank" rel="noopener">Buscar en Booking</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="grupo" id="como-llegar">
+    <h2 class="subtitulo-seccion">CÓMO LLEGAR</h2>
+    <div class="rejilla">
+      <article class="tarjeta girada-2">
+        <h3>Cómo moveros</h3>
+        <p>El aeropuerto más cercano es [Aeropuerto]. Habrá transporte entre Salamanca y el Palacio Carrascalino el día de la boda — más detalles próximamente.</p>
+      </article>
+      <article class="tarjeta tarjeta--rosa girada-3">
+        <h3>Qué ver en Salamanca</h3>
+        <p>Si venís con tiempo, la Plaza Mayor y la Universidad de Salamanca están a un paseo de la Catedral Vieja.</p>
+      </article>
+    </div>
+  </section>
 </main>
 
 
+<script>
+  // Botón "Copiar" del código de descuento
+  document.querySelectorAll("[data-copiar]").forEach(b => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "¡Copiado!"; }
+    catch (e) { b.textContent = b.dataset.copiar; }
+    setTimeout(() => { b.textContent = "Copiar"; }, 1800);
+  }));
+</script>
 <script src="menu.js"></script>
 <script type="module" src="auth.js"></script>
 </body>
