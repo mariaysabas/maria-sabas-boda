@@ -65,11 +65,22 @@
   </section>
 </main>
 
-<div class="lightbox" id="lightbox">
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visor de fotos">
   <button class="lightbox__cerrar" type="button" id="lightbox-close" aria-label="Cerrar">&times;</button>
+  <button class="lightbox__flecha lightbox__flecha--ant" type="button" id="lightbox-prev" aria-label="Foto anterior">&#8249;</button>
+  <button class="lightbox__flecha lightbox__flecha--sig" type="button" id="lightbox-next" aria-label="Foto siguiente">&#8250;</button>
   <div class="lightbox__marco">
-    <img id="lightbox-img" src="" alt="Foto de la boda ampliada" style="display:none;">
-    <video id="lightbox-video" style="display:none;" controls playsinline></video>
+    <div class="lightbox__vista" id="lightbox-view">
+      <img id="lightbox-img" src="" alt="Foto de la boda ampliada" draggable="false" style="display:none;">
+      <video id="lightbox-video" style="display:none;" controls playsinline></video>
+    </div>
+    <div class="lightbox__pie">
+      <span class="lightbox__contador" id="lightbox-count" data-no-i18n></span>
+      <span class="lightbox__zoom" id="lightbox-zoom">
+        <button type="button" class="lightbox__btn" id="zoom-out" aria-label="Alejar">&minus;</button>
+        <button type="button" class="lightbox__btn" id="zoom-in" aria-label="Acercar">+</button>
+      </span>
+    </div>
   </div>
 </div>
 
@@ -158,7 +169,8 @@
       foto.className = 'polaroid__foto';
       foto.appendChild(img);
       btn.appendChild(foto);
-      btn.addEventListener('click', () => openLightboxImage(photoLarge(r)));
+      const idx = photosGrid.children.length;
+      btn.addEventListener('click', () => openViewer('photo', idx));
       photosGrid.appendChild(btn);
     });
     photosShown = Math.min(photosShown + PAGE_SIZE, allPhotos.length);
@@ -188,7 +200,8 @@
       foto.appendChild(img);
       foto.appendChild(play);
       btn.appendChild(foto);
-      btn.addEventListener('click', () => openLightboxVideo(videoSrc(r)));
+      const idx = videosGrid.children.length;
+      btn.addEventListener('click', () => openViewer('video', idx));
       videosGrid.appendChild(btn);
     });
     videosShown = Math.min(videosShown + PAGE_SIZE, allVideos.length);
@@ -245,32 +258,180 @@
   });
 
   // ---- Visor ampliado ----
-  function openLightboxImage(src){
-    lightboxVideo.pause();
-    lightboxVideo.removeAttribute('src');
-    lightboxVideo.style.display = 'none';
-    lightboxImg.style.display = 'block';
-    lightboxImg.src = src;
-    lightbox.classList.add('open');
+  // Flechas (o ← →, o deslizar el dedo) para pasar de foto o de vídeo.
+  // Zoom: botones + y −, doble clic / doble toque, rueda del ratón o pellizcar con dos dedos.
+  // Con zoom, se arrastra la foto para moverla.
+  const view = document.getElementById('lightbox-view');
+  const prevBtn = document.getElementById('lightbox-prev');
+  const nextBtn = document.getElementById('lightbox-next');
+  const countEl = document.getElementById('lightbox-count');
+  const zoomBox = document.getElementById('lightbox-zoom');
+  const T = s => (window.I18N ? I18N.t(s) : s);
+  let vKind = 'photo', vIndex = 0;
+  const list = () => vKind === 'photo' ? allPhotos : allVideos;
+
+  // --- zoom y desplazamiento ---
+  const MAX_ZOOM = 5;
+  let zoom = 1, panX = 0, panY = 0;
+  function clampPan(){
+    const w = view.clientWidth, h = view.clientHeight;
+    const mx = (w * (zoom - 1)) / 2, my = (h * (zoom - 1)) / 2;
+    panX = Math.max(-mx, Math.min(mx, panX));
+    panY = Math.max(-my, Math.min(my, panY));
   }
-  function openLightboxVideo(src){
-    lightboxImg.style.display = 'none';
-    lightboxImg.src = '';
-    lightboxVideo.style.display = 'block';
-    lightboxVideo.src = src;
+  function applyZoom(animate){
+    clampPan();
+    lightboxImg.style.transition = animate ? 'transform .2s ease' : 'none';
+    lightboxImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    view.classList.toggle('con-zoom', zoom > 1);
+  }
+  // Acerca o aleja manteniendo fijo el punto (cx, cy) de la vista.
+  function zoomTo(z, cx, cy, animate){
+    z = Math.max(1, Math.min(MAX_ZOOM, z));
+    const r = view.getBoundingClientRect();
+    if (cx == null){ cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
+    const ox = cx - (r.left + r.width / 2), oy = cy - (r.top + r.height / 2);
+    panX = ox - (ox - panX) * (z / zoom);
+    panY = oy - (oy - panY) * (z / zoom);
+    zoom = z;
+    if (zoom === 1){ panX = 0; panY = 0; }
+    applyZoom(animate);
+  }
+  function resetZoom(){ zoom = 1; panX = 0; panY = 0; applyZoom(false); }
+
+  document.getElementById('zoom-in').addEventListener('click', () => zoomTo(zoom * 1.6, null, null, true));
+  document.getElementById('zoom-out').addEventListener('click', () => zoomTo(zoom / 1.6, null, null, true));
+  view.addEventListener('wheel', e => {
+    if (vKind !== 'photo') return;
+    e.preventDefault();
+    zoomTo(zoom * Math.exp(-e.deltaY * 0.0025), e.clientX, e.clientY, false);
+  }, { passive: false });
+  view.addEventListener('dblclick', e => {
+    if (vKind !== 'photo') return;
+    zoomTo(zoom > 1 ? 1 : 2.5, e.clientX, e.clientY, true);
+  });
+
+  // Gestos: un dedo / ratón (arrastrar o deslizar), dos dedos (pellizcar).
+  const pointers = new Map();
+  let start = null, pinch = null, lastTap = 0;
+  view.addEventListener('pointerdown', e => {
+    if (vKind !== 'photo') return;
+    view.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1){
+      start = { x: e.clientX, y: e.clientY, panX, panY, t: Date.now() };
+    } else if (pointers.size === 2){
+      const [a, b] = [...pointers.values()];
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), zoom, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+      start = null;
+    }
+  });
+  view.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pointers.size === 2){
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomTo(pinch.zoom * d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2, false);
+    } else if (start && zoom > 1){
+      panX = start.panX + (e.clientX - start.x);
+      panY = start.panY + (e.clientY - start.y);
+      applyZoom(false);
+    } else if (start){
+      // Sin zoom: la foto acompaña al dedo mientras se desliza.
+      lightboxImg.style.transition = 'none';
+      lightboxImg.style.transform = `translateX(${e.clientX - start.x}px)`;
+    }
+  });
+  function endPointer(e){
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pinch){ if (pointers.size < 2) pinch = null; start = null; return; }
+    if (!start) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y, dt = Date.now() - start.t;
+    const wasStart = start; start = null;
+    if (zoom > 1) return;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { step(dx < 0 ? 1 : -1); return; }
+    applyZoom(true);
+    // Doble toque en el móvil (el doble clic del ratón ya lo gestiona "dblclick").
+    if (e.pointerType === 'touch' && Math.abs(dx) < 10 && Math.abs(dy) < 10 && dt < 300){
+      const now = Date.now();
+      if (now - lastTap < 320){ zoomTo(2.5, wasStart.x, wasStart.y, true); lastTap = 0; }
+      else lastTap = now;
+    }
+  }
+  view.addEventListener('pointerup', endPointer);
+  view.addEventListener('pointercancel', endPointer);
+
+  // --- abrir, pasar y cerrar ---
+  function show(){
+    const items = list();
+    const r = items[vIndex];
+    if (!r) return;
+    resetZoom();
+    const isPhoto = vKind === 'photo';
+    zoomBox.style.display = isPhoto ? '' : 'none';
+    view.classList.toggle('es-foto', isPhoto);
+    if (isPhoto){
+      lightboxVideo.pause();
+      lightboxVideo.removeAttribute('src');
+      lightboxVideo.style.display = 'none';
+      lightboxImg.style.display = 'block';
+      lightboxImg.src = photoLarge(r);
+      // Se precargan la anterior y la siguiente para que pasar sea instantáneo.
+      [vIndex - 1, vIndex + 1].forEach(i => { if (items[i]) new Image().src = photoLarge(items[i]); });
+    } else {
+      lightboxImg.style.display = 'none';
+      lightboxImg.src = '';
+      lightboxVideo.style.display = 'block';
+      lightboxVideo.src = videoSrc(r);
+      lightboxVideo.play().catch(() => {});
+    }
+    countEl.textContent = `${vIndex + 1} / ${items.length}`;
+    prevBtn.hidden = vIndex === 0;
+    nextBtn.hidden = vIndex >= items.length - 1;
+    prevBtn.setAttribute('aria-label', T(isPhoto ? 'Foto anterior' : 'Vídeo anterior'));
+    nextBtn.setAttribute('aria-label', T(isPhoto ? 'Foto siguiente' : 'Vídeo siguiente'));
+  }
+  function step(d){
+    const n = vIndex + d;
+    if (n < 0 || n >= list().length) { applyZoom(true); return; }
+    vIndex = n;
+    // Si se pasa más allá de lo cargado en la cuadrícula, se cargan más miniaturas detrás.
+    if (vKind === 'photo' && vIndex >= photosShown) renderMorePhotos();
+    if (vKind === 'video' && vIndex >= videosShown) renderMoreVideos();
+    show();
+  }
+  function openViewer(kind, index){
+    vKind = kind; vIndex = index;
     lightbox.classList.add('open');
-    lightboxVideo.play().catch(() => {});
+    document.body.classList.add('sin-scroll');
+    show();
+    lightboxClose.focus();
   }
   function closeLightbox(){
+    if (!lightbox.classList.contains('open')) return;
     lightbox.classList.remove('open');
+    document.body.classList.remove('sin-scroll');
     lightboxImg.src = '';
     lightboxVideo.pause();
     lightboxVideo.removeAttribute('src');
     lightboxVideo.load();
+    resetZoom();
   }
+  prevBtn.addEventListener('click', () => step(-1));
+  nextBtn.addEventListener('click', () => step(1));
   lightboxClose.addEventListener('click', closeLightbox);
   lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') step(-1);
+    else if (e.key === 'ArrowRight') step(1);
+    else if ((e.key === '+' || e.key === '=') && vKind === 'photo') zoomTo(zoom * 1.6, null, null, true);
+    else if (e.key === '-' && vKind === 'photo') zoomTo(zoom / 1.6, null, null, true);
+  });
+  window.addEventListener('resize', () => applyZoom(false));
 
   refreshBtn.addEventListener('click', loadGallery);
   loadMorePhotosBtn.addEventListener('click', renderMorePhotos);

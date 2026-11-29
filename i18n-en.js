@@ -425,12 +425,24 @@ window.I18N_EN = {
   "Para ver las novedades de la boda necesitas iniciar sesión.": "You need to log in to see the wedding news.",
   "Tu cuenta está pendiente de aprobación. En cuanto la aprobemos podrás ver las novedades de la boda.": "Your account is waiting for approval. Once we approve it you'll be able to see the wedding news.",
   "Todavía no hay novedades. Os avisaremos por aquí de cualquier cambio de horarios, transporte o detalles de última hora.": "No news yet. We'll post any changes to times, transport or last-minute details here.",
-  "No se pudieron cargar las novedades. Recarga la página en un momento.": "The news couldn't be loaded. Reload the page in a moment."
+  "No se pudieron cargar las novedades. Recarga la página en un momento.": "The news couldn't be loaded. Reload the page in a moment.",
+
+  // ---------- Visor de la galería y categorías de alojamiento ----------
+  "Visor de fotos": "Photo viewer",
+  "Foto anterior": "Previous photo",
+  "Foto siguiente": "Next photo",
+  "Vídeo anterior": "Previous video",
+  "Vídeo siguiente": "Next video",
+  "Alejar": "Zoom out",
+  "Acercar": "Zoom in",
+  "¿QUÉ BUSCÁIS?": "WHAT ARE YOU LOOKING FOR?",
+  "Elegid un tipo de alojamiento para ver las opciones.": "Pick a type of accommodation to see the options."
 };
 
 // Frases con partes que cambian (números, nombres, fechas, la palabra del Wordle...).
 window.I18N_EN_PATTERNS = [
   ["^Pregunta (\\d+) de (\\d+)$", "Question $1 of $2"],
+  ["^(\\d+) OPCIONES$", "$1 OPTIONS"],
   ["^Puntos: (\\d+)$", "Points: $1"],
   ["^¡Completado! Puntuación final: (\\d+) / (\\d+)$", "Done! Final score: $1 / $2"],
   ["^¡Enhorabuena! Acertaste en (\\d+) intento\\(s\\)\\. Era \"(.+)\"\\.$", "Well done! You got it in $1 tries. It was \"$2\"."],

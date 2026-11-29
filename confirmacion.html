@@ -76,7 +76,23 @@ let lastKey = "";
 const card = inner => { root.innerHTML = `<div class="tarjeta formulario">${inner}</div>`; root.scrollIntoView({ block: "start", behavior: "smooth" }); };
 const optional = ' <span class="opcional">(opcional)</span>';
 
-function questionHtml(q, value) {
+// Atributos del contenedor de una pregunta (las que dependen de otra empiezan ocultas).
+function wrapAttrs(q, answers) {
+  if (!q.showIf) return `data-q="${q.id}"`;
+  const on = answers && answers[q.showIf.id] === q.showIf.value;
+  return `data-q="${q.id}" data-show-if="${q.showIf.id}"${on ? "" : " hidden"}`;
+}
+// Muestra u oculta las preguntas condicionadas cuando cambia la respuesta de la que dependen.
+function syncConditional() {
+  QUESTIONS.filter(q => q.showIf).forEach(q => {
+    const box = root.querySelector(`[data-q="${q.id}"]`);
+    if (!box) return;
+    const v = root.querySelector(`input[name="q-${q.showIf.id}"]:checked`)?.value;
+    box.hidden = v !== q.showIf.value;
+  });
+}
+
+function questionHtml(q, value, answers) {
   const name = "q-" + q.id;
   const opt = q.required ? "" : optional;
   const help = L(q, "help") ? `<p class="ayuda">${escapeHtml(L(q, "help"))}</p>` : "";
@@ -86,12 +102,12 @@ function questionHtml(q, value) {
     // Lo que se guarda es siempre la opción en español; solo cambia el texto que se ve.
     const ops = q.options.map((o, i) =>
       `<label class="op"><input type="${q.type}" name="${name}" value="${escapeHtml(o)}" ${vals.includes(o) ? "checked" : ""}> <span data-no-i18n>${escapeHtml(shown[i] || o)}</span></label>`).join("");
-    return `<div class="sep" data-q="${q.id}"><fieldset class="bloque"><legend><span data-no-i18n>${escapeHtml(L(q, "label"))}</span>${opt}</legend>${help}${ops}</fieldset></div>`;
+    return `<div class="sep" ${wrapAttrs(q, answers)}><fieldset class="bloque"><legend><span data-no-i18n>${escapeHtml(L(q, "label"))}</span>${opt}</legend>${help}${ops}</fieldset></div>`;
   }
   const input = q.type === "textarea"
     ? `<textarea class="campo" id="${name}" rows="4" maxlength="1000">${escapeHtml(value || "")}</textarea>`
-    : `<input class="campo" id="${name}" maxlength="200" value="${escapeHtml(value || "")}">`;
-  return `<div class="sep" data-q="${q.id}"><label class="etq" for="${name}"><span data-no-i18n>${escapeHtml(L(q, "label"))}</span>${opt}</label>${help}${input}</div>`;
+    : `<input class="campo" id="${name}" maxlength="200" value="${escapeHtml(value || "")}"${L(q, "placeholder") ? ` placeholder="${escapeHtml(L(q, "placeholder"))}" data-no-i18n` : ""}>`;
+  return `<div class="sep" ${wrapAttrs(q, answers)}><label class="etq" for="${name}"><span data-no-i18n>${escapeHtml(L(q, "label"))}</span>${opt}</label>${help}${input}</div>`;
 }
 
 function attendeeHtml(a, i) {
@@ -107,6 +123,8 @@ function readAnswers(ids) {
   const out = {};
   QUESTIONS.filter(q => ids.includes(q.id)).forEach(q => {
     const name = "q-" + q.id;
+    const box = root.querySelector(`[data-q="${q.id}"]`);
+    if (box && box.hidden) { out[q.id] = q.type === "checkbox" ? [] : ""; return; }
     if (q.type === "radio") out[q.id] = root.querySelector(`input[name="${name}"]:checked`)?.value || "";
     else if (q.type === "checkbox") out[q.id] = [...root.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
     else out[q.id] = (document.getElementById(name)?.value || "").trim();
@@ -171,13 +189,14 @@ function renderYes() {
       <div id="attendees" class="personas">${attendees.map(attendeeHtml).join("")}</div>
       <p style="margin:18px 0 0;"><button type="button" class="btn btn--ghost" id="add">+ Añadir invitado</button></p>
     </div>
-    ${QUESTIONS.map(q => questionHtml(q, answers[q.id])).join("")}
+    ${QUESTIONS.map(q => questionHtml(q, answers[q.id], answers)).join("")}
     <div class="acciones">
       <button class="btn" type="button" id="save" style="font-size:31px;">${fromSaved ? "Guardar cambios" : "Enviar confirmación"}</button>
       <p class="form-msg" id="msg" role="status"></p>
     </div>`);
 
   document.getElementById("atras").onclick = renderAttendance;
+  root.querySelector(".tarjeta").addEventListener("change", syncConditional);
   const list = document.getElementById("attendees");
   const renumber = () => {
     [...list.children].forEach((el, i) => { el.querySelector(".persona__titulo").textContent = "INVITADO " + (i + 1); });

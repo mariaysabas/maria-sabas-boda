@@ -59,15 +59,28 @@
       <li>Son solo algunos de los muchos que hay: no quiere decir que no haya mejores, solo los que más nos han gustado.</li>
       <li>Los descuentos que hemos conseguido se indican en cada alojamiento.</li>
     </ul>
-    <nav class="saltos" aria-label="Tipos de alojamiento">
-      <a class="btn btn--ghost btn--peq" href="#hoteles">Hoteles</a>
-      <a class="btn btn--ghost btn--peq" href="#albergues">Albergues y hostales</a>
-      <a class="btn btn--ghost btn--peq" href="#apartamentos">Apartamentos</a>
-      <a class="btn btn--ghost btn--peq" href="#como-llegar">Cómo llegar</a>
-    </nav>
   </section>
 
-  <section class="grupo" id="hoteles">
+  <section class="categorias-aloj" aria-label="Tipos de alojamiento">
+    <h2 class="subtitulo-seccion">¿QUÉ BUSCÁIS?</h2>
+    <p class="categorias-aloj__ayuda">Elegid un tipo de alojamiento para ver las opciones.</p>
+    <div class="categorias">
+    <button class="categoria" type="button" data-categoria="hoteles" aria-expanded="false" aria-controls="hoteles">
+      <span class="categoria__nombre">Hoteles</span>
+      <span class="categoria__num">9 OPCIONES</span>
+    </button>
+    <button class="categoria" type="button" data-categoria="albergues" aria-expanded="false" aria-controls="albergues">
+      <span class="categoria__nombre">Albergues y hostales</span>
+      <span class="categoria__num">2 OPCIONES</span>
+    </button>
+    <button class="categoria" type="button" data-categoria="apartamentos" aria-expanded="false" aria-controls="apartamentos">
+      <span class="categoria__nombre">Apartamentos</span>
+      <span class="categoria__num">6 OPCIONES</span>
+    </button>
+    </div>
+  </section>
+
+  <section class="grupo grupo--categoria" id="hoteles" hidden>
     <h2 class="subtitulo-seccion">HOTELES</h2>
     <div class="rejilla">
       <article class="tarjeta aloj">
@@ -192,7 +205,7 @@
     </div>
   </section>
 
-  <section class="grupo" id="albergues">
+  <section class="grupo grupo--categoria" id="albergues" hidden>
     <h2 class="subtitulo-seccion">ALBERGUES Y HOSTALES</h2>
     <div class="rejilla">
       <article class="tarjeta aloj">
@@ -222,7 +235,7 @@
     </div>
   </section>
 
-  <section class="grupo" id="apartamentos">
+  <section class="grupo grupo--categoria" id="apartamentos" hidden>
     <h2 class="subtitulo-seccion">APARTAMENTOS</h2>
     <div class="rejilla">
       <article class="tarjeta aloj aloj--ancha tarjeta--rosa">
@@ -336,6 +349,29 @@
 
 
 <script>
+  // Categorías de alojamiento: al pulsar una se despliegan sus opciones (y se pliegan las demás).
+  // Pulsar otra vez la misma la cierra. Un enlace como viaje.html#apartamentos la abre directamente.
+  const catBtns = [...document.querySelectorAll("[data-categoria]")];
+  function abrirCategoria(id, desplazar) {
+    catBtns.forEach(b => {
+      const on = b.dataset.categoria === id;
+      b.setAttribute("aria-expanded", on);
+      document.getElementById(b.dataset.categoria).hidden = !on;
+    });
+    if (id && desplazar) document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  catBtns.forEach(b => b.addEventListener("click", () => {
+    const abierta = b.getAttribute("aria-expanded") === "true";
+    abrirCategoria(abierta ? null : b.dataset.categoria, !abierta);
+    if (!abierta) history.replaceState(null, "", "#" + b.dataset.categoria); else history.replaceState(null, "", location.pathname);
+  }));
+  function desdeEnlace() {
+    const id = location.hash.slice(1);
+    if (catBtns.some(b => b.dataset.categoria === id)) abrirCategoria(id, true);
+  }
+  desdeEnlace();
+  window.addEventListener("hashchange", desdeEnlace);
+
   // Botón "Copiar" del código de descuento
   document.querySelectorAll("[data-copiar]").forEach(b => b.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "¡Copiado!"; }
