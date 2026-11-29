@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@400&display=swap">
 <link rel="stylesheet" href="styles.css">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
 </head>
 <body>
 
@@ -21,10 +23,12 @@
   <a href="galeria.html">Galería</a>
   <a href="games.html">Juegos</a>
   <a href="confirmacion.html">Confirmación</a>
+  <div class="herramientas"><button class="herramienta" type="button" data-idioma>EN</button><button class="herramienta" type="button" data-musica aria-pressed="false" aria-label="Poner música"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 18 V6 C 12.5 5, 16.5 4.2, 20 3.4 V15.5" stroke="#6B6B21" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="6.4" cy="18.2" rx="3.1" ry="2.5" fill="#6B6B21"/><ellipse cx="17.4" cy="15.7" rx="3.1" ry="2.5" fill="#6B6B21"/><path class="tachado" d="M3.5 3.5 C 9 9, 15 15, 20.5 20.5" stroke="#B04A63" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
 </nav>
 
 <!-- Menú móvil -->
 <header class="nav-narrow">
+  <div class="herramientas"><button class="herramienta" type="button" data-idioma>EN</button><button class="herramienta" type="button" data-musica aria-pressed="false" aria-label="Poner música"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 18 V6 C 12.5 5, 16.5 4.2, 20 3.4 V15.5" stroke="#6B6B21" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="6.4" cy="18.2" rx="3.1" ry="2.5" fill="#6B6B21"/><ellipse cx="17.4" cy="15.7" rx="3.1" ry="2.5" fill="#6B6B21"/><path class="tachado" d="M3.5 3.5 C 9 9, 15 15, 20.5 20.5" stroke="#B04A63" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
   <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navlinks">
     <svg class="icono-abrir" aria-hidden="true" width="26" height="22" viewBox="0 0 26 22" fill="none"><path d="M2 4 C 8 2, 16 5, 24 3" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/><path d="M2 11 C 9 9, 16 12, 24 10" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/><path d="M2 18 C 8 16, 17 19, 24 17" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/></svg>
     <svg class="icono-cerrar" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 3 C 8 8, 14 14, 19 19" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/><path d="M19 3 C 14 8, 8 14, 3 19" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/></svg>
@@ -71,6 +75,7 @@
 </script>
 
 <script src="menu.js"></script>
+<script src="music.js"></script>
 <script type="module" src="auth.js"></script>
 </body>
 </html>

@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@400&display=swap">
 <link rel="stylesheet" href="styles.css">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
 </head>
 <body>
 
@@ -21,10 +23,12 @@
   <a href="galeria.html">Galería</a>
   <a href="games.html">Juegos</a>
   <a href="confirmacion.html">Confirmación</a>
+  <div class="herramientas"><button class="herramienta" type="button" data-idioma>EN</button><button class="herramienta" type="button" data-musica aria-pressed="false" aria-label="Poner música"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 18 V6 C 12.5 5, 16.5 4.2, 20 3.4 V15.5" stroke="#6B6B21" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="6.4" cy="18.2" rx="3.1" ry="2.5" fill="#6B6B21"/><ellipse cx="17.4" cy="15.7" rx="3.1" ry="2.5" fill="#6B6B21"/><path class="tachado" d="M3.5 3.5 C 9 9, 15 15, 20.5 20.5" stroke="#B04A63" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
 </nav>
 
 <!-- Menú móvil -->
 <header class="nav-narrow">
+  <div class="herramientas"><button class="herramienta" type="button" data-idioma>EN</button><button class="herramienta" type="button" data-musica aria-pressed="false" aria-label="Poner música"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 18 V6 C 12.5 5, 16.5 4.2, 20 3.4 V15.5" stroke="#6B6B21" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="6.4" cy="18.2" rx="3.1" ry="2.5" fill="#6B6B21"/><ellipse cx="17.4" cy="15.7" rx="3.1" ry="2.5" fill="#6B6B21"/><path class="tachado" d="M3.5 3.5 C 9 9, 15 15, 20.5 20.5" stroke="#B04A63" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
   <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navlinks">
     <svg class="icono-abrir" aria-hidden="true" width="26" height="22" viewBox="0 0 26 22" fill="none"><path d="M2 4 C 8 2, 16 5, 24 3" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/><path d="M2 11 C 9 9, 16 12, 24 10" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/><path d="M2 18 C 8 16, 17 19, 24 17" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/></svg>
     <svg class="icono-cerrar" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 3 C 8 8, 14 14, 19 19" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/><path d="M19 3 C 14 8, 8 14, 3 19" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/></svg>
@@ -48,28 +52,63 @@
       <span class="etiqueta">CEREMONIA</span>
       <h2>Catedral Vieja de Salamanca</h2>
       <dl>
+        <div class="fila"><dt>DIRECCIÓN</dt><dd>Salamanca, España</dd></div>
         <div class="fila"><dt>FECHA</dt><dd>24 de abril, 2027</dd></div>
         <div class="fila"><dt>HORA</dt><dd>13:00</dd></div>
-        <div class="fila"><dt>DIRECCIÓN</dt><dd>Salamanca, España</dd></div>
-        <div class="fila"><dt>CÓDIGO DE VESTIMENTA</dt><dd>[Ej. Formal]</dd></div>
       </dl>
+      <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://www.google.com/maps/search/?api=1&query=Catedral+Vieja+de+Salamanca" target="_blank" rel="noopener">Ver en el mapa</a></div>
     </article>
     <article class="tarjeta lugar">
       <img src="assets/palacio.webp" alt="Acuarela del Palacio Carrascalino entre árboles" width="900" height="530">
       <span class="etiqueta">CELEBRACIÓN</span>
       <h2>Palacio Carrascalino</h2>
       <dl>
-        <div class="fila"><dt>HORA</dt><dd>[Hora de inicio]</dd></div>
-        <div class="fila"><dt>DIRECCIÓN</dt><dd>[Dirección exacta]</dd></div>
-        <div class="fila"><dt>CENA</dt><dd>[Ej. Cóctel y cena, 20:00]</dd></div>
-        <div class="fila"><dt>BAILE</dt><dd>[Ej. Hasta la madrugada]</dd></div>
+        <div class="fila"><dt>DIRECCIÓN</dt><dd>Finca Carrascalino, s/n, Finca Carrascalinos, 2, 37450 Matilla de los Caños del Río, Salamanca</dd></div>
+        <div class="fila"><dt>CÓCTEL</dt><dd>14:30</dd></div>
+        <div class="fila"><dt>COMIDA</dt><dd>17:00</dd></div>
+        <div class="fila"><dt>BAILE</dt><dd>20:00</dd></div>
       </dl>
+      <p class="nota" style="margin-top:8px;">Horarios aproximados.</p>
+      <div class="aloj__acciones"><a class="btn btn--ghost btn--peq" href="https://www.google.com/maps/search/?api=1&query=Palacio+Carrascalino%2C+Matilla+de+los+Ca%C3%B1os+del+R%C3%ADo%2C+Salamanca" target="_blank" rel="noopener">Ver en el mapa</a></div>
     </article>
   </div>
+
+  <details class="mas-info">
+    <summary class="btn btn--ghost">Información adicional</summary>
+    <div class="rejilla">
+      <article class="tarjeta">
+        <span class="etiqueta">AUTOBUSES</span>
+        <h3>Dónde se cogen los buses</h3>
+        <p>[Punto de recogida y horarios de los autobuses]</p>
+        <p class="nota">Os lo recordaremos también en Novedades.</p>
+      </article>
+      <article class="tarjeta">
+        <span class="etiqueta">APARCAMIENTO</span>
+        <h3>Aparcar cerca de la catedral</h3>
+        <ul class="lista-sitios">
+          <li><a href="https://www.google.com/maps/search/?api=1&query=Parking+Reyes+de+Espa%C3%B1a%2C+Salamanca" target="_blank" rel="noopener">Parking Reyes de España</a><br><span class="nota">Junto al río, a un paseo de las catedrales.</span></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&query=Parking+Santa+Eulalia%2C+Salamanca" target="_blank" rel="noopener">Parking Santa Eulalia</a><br><span class="nota">Junto a la iglesia de Santa Eulalia y el Mercado Central.</span></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&query=Parking+Plaza+Mayor+Salamanca+Saba" target="_blank" rel="noopener">Parking Plaza Mayor</a><br><span class="nota">Bajo la Plaza Mayor, en pleno centro.</span></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&query=Aparcamiento+La+Aldehuela%2C+Calle+Manuel+Ramos+Andrade%2C+Salamanca" target="_blank" rel="noopener">Aparcamiento de La Aldehuela (gratis)</a><br><span class="nota">Al otro lado del Tormes; unos 10 minutos andando por el Puente Romano.</span></li>
+        </ul>
+        <p class="nota">Comprobad horarios y tarifas antes de ir.</p>
+      </article>
+      <article class="tarjeta tarjeta--rosa">
+        <span class="etiqueta">CÓMO LLEGAR</span>
+        <h3>Desplazamiento a la finca</h3>
+        <p>El Palacio Carrascalino está en Matilla de los Caños del Río. Estos botones abren la ruta en Google Maps:</p>
+        <div class="aloj__acciones">
+          <a class="btn btn--peq" href="https://www.google.com/maps/dir/?api=1&destination=Palacio+Carrascalino%2C+Matilla+de+los+Ca%C3%B1os+del+R%C3%ADo%2C+Salamanca&travelmode=driving" target="_blank" rel="noopener">Ruta desde donde estés</a>
+          <a class="btn btn--ghost btn--peq" href="https://www.google.com/maps/dir/?api=1&destination=Palacio+Carrascalino%2C+Matilla+de+los+Ca%C3%B1os+del+R%C3%ADo%2C+Salamanca&origin=Catedral+Vieja+de+Salamanca&travelmode=driving" target="_blank" rel="noopener">Ruta desde la catedral</a>
+        </div>
+      </article>
+    </div>
+  </details>
 </main>
 
 
 <script src="menu.js"></script>
+<script src="music.js"></script>
 <script type="module" src="auth.js"></script>
 </body>
 </html>

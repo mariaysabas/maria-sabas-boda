@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@400&display=swap">
 <link rel="stylesheet" href="styles.css">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
 </head>
 <body>
 
@@ -21,10 +23,12 @@
   <a href="galeria.html">Galería</a>
   <a href="games.html">Juegos</a>
   <a href="confirmacion.html" aria-current="page">Confirmación</a>
+  <div class="herramientas"><button class="herramienta" type="button" data-idioma>EN</button><button class="herramienta" type="button" data-musica aria-pressed="false" aria-label="Poner música"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 18 V6 C 12.5 5, 16.5 4.2, 20 3.4 V15.5" stroke="#6B6B21" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="6.4" cy="18.2" rx="3.1" ry="2.5" fill="#6B6B21"/><ellipse cx="17.4" cy="15.7" rx="3.1" ry="2.5" fill="#6B6B21"/><path class="tachado" d="M3.5 3.5 C 9 9, 15 15, 20.5 20.5" stroke="#B04A63" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
 </nav>
 
 <!-- Menú móvil -->
 <header class="nav-narrow">
+  <div class="herramientas"><button class="herramienta" type="button" data-idioma>EN</button><button class="herramienta" type="button" data-musica aria-pressed="false" aria-label="Poner música"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 18 V6 C 12.5 5, 16.5 4.2, 20 3.4 V15.5" stroke="#6B6B21" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="6.4" cy="18.2" rx="3.1" ry="2.5" fill="#6B6B21"/><ellipse cx="17.4" cy="15.7" rx="3.1" ry="2.5" fill="#6B6B21"/><path class="tachado" d="M3.5 3.5 C 9 9, 15 15, 20.5 20.5" stroke="#B04A63" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
   <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navlinks">
     <svg class="icono-abrir" aria-hidden="true" width="26" height="22" viewBox="0 0 26 22" fill="none"><path d="M2 4 C 8 2, 16 5, 24 3" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/><path d="M2 11 C 9 9, 16 12, 24 10" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/><path d="M2 18 C 8 16, 17 19, 24 17" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/></svg>
     <svg class="icono-cerrar" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 3 C 8 8, 14 14, 19 19" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/><path d="M19 3 C 14 8, 8 14, 3 19" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/></svg>
@@ -49,152 +53,270 @@
 </main>
 
 <script type="module">
-import { onSession, gateMessage, loadRsvp, saveRsvp, anyErrorText, escapeHtml, formatDate } from "./auth.js";
-import { QUESTIONS, MENUS, MAX_ATTENDEES } from "./rsvp-questions.js";
+import { configured, onSession, loadRsvp, saveRsvp, saveGuestRsvp, anyErrorText, escapeHtml, formatDate } from "./auth.js";
+import { QUESTIONS, MAX_ATTENDEES } from "./rsvp-questions.js";
 
+// =================================================================
+// CONFIRMACIÓN DE ASISTENCIA
+// Dos maneras de confirmar:
+//  - con cuenta aprobada: la respuesta queda ligada a la cuenta y se puede cambiar después;
+//  - sin cuenta: cualquiera puede enviarla (se guarda aparte y solo la ven los novios).
+// Pasos: (sin cuenta) elegir modo → ¿Vendréis? → formulario del sí / mensaje del no → gracias.
+// =================================================================
 
 const root = document.getElementById("rsvp-root");
+const EN = () => !!(window.I18N && window.I18N.lang === "en");
+const L = (q, f) => (EN() && q[f + "_en"]) || q[f];
+
+let session = null;
+let mode = null;      // "cuenta" | "invitado"
+let saved = null;     // respuesta guardada (solo con cuenta)
+let lastKey = "";
+
+const card = inner => { root.innerHTML = `<div class="tarjeta formulario">${inner}</div>`; root.scrollIntoView({ block: "start", behavior: "smooth" }); };
+const optional = ' <span class="opcional">(opcional)</span>';
 
 function questionHtml(q, value) {
   const name = "q-" + q.id;
-  const opt = q.required ? "" : ' <span class="opcional">(opcional)</span>';
-  const help = q.help ? `<p class="ayuda">${escapeHtml(q.help)}</p>` : "";
+  const opt = q.required ? "" : optional;
+  const help = L(q, "help") ? `<p class="ayuda">${escapeHtml(L(q, "help"))}</p>` : "";
   if (q.type === "radio" || q.type === "checkbox") {
     const vals = Array.isArray(value) ? value : [value];
-    const ops = q.options.map(o =>
-      `<label class="op"><input type="${q.type}" name="${name}" value="${escapeHtml(o)}" ${vals.includes(o) ? "checked" : ""}> ${escapeHtml(o)}</label>`).join("");
-    return `<div class="sep" data-q="${q.id}"><fieldset class="bloque"><legend>${escapeHtml(q.label)}${opt}</legend>${help}${ops}</fieldset></div>`;
+    const shown = (EN() && q.options_en) || q.options;
+    // Lo que se guarda es siempre la opción en español; solo cambia el texto que se ve.
+    const ops = q.options.map((o, i) =>
+      `<label class="op"><input type="${q.type}" name="${name}" value="${escapeHtml(o)}" ${vals.includes(o) ? "checked" : ""}> <span data-no-i18n>${escapeHtml(shown[i] || o)}</span></label>`).join("");
+    return `<div class="sep" data-q="${q.id}"><fieldset class="bloque"><legend><span data-no-i18n>${escapeHtml(L(q, "label"))}</span>${opt}</legend>${help}${ops}</fieldset></div>`;
   }
   const input = q.type === "textarea"
     ? `<textarea class="campo" id="${name}" rows="4" maxlength="1000">${escapeHtml(value || "")}</textarea>`
     : `<input class="campo" id="${name}" maxlength="200" value="${escapeHtml(value || "")}">`;
-  return `<div class="sep" data-q="${q.id}"><label class="etq" for="${name}">${escapeHtml(q.label)}${opt}</label>${help}${input}</div>`;
+  return `<div class="sep" data-q="${q.id}"><label class="etq" for="${name}"><span data-no-i18n>${escapeHtml(L(q, "label"))}</span>${opt}</label>${help}${input}</div>`;
 }
 
 function attendeeHtml(a, i) {
   return `
   <div class="persona attendee">
-    <div class="persona__cabecera"><span class="persona__titulo">PERSONA ${i + 1}</span>${i > 0 ? '<button type="button" class="btn-quitar remove">Quitar</button>' : ""}</div>
-    <label><span class="etq">Nombre y apellidos</span><input class="campo a-name" maxlength="80" value="${escapeHtml(a.name || "")}"></label>
-    <label><span class="etq">Menú</span><select class="campo a-menu">${MENUS.map(m => `<option ${a.menu === m ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+    <div class="persona__cabecera"><span class="persona__titulo">INVITADO ${i + 1}</span>${i > 0 ? '<button type="button" class="btn-quitar remove">Quitar</button>' : ""}</div>
+    <label><span class="etq">Nombre y apellidos</span><input class="campo a-name" maxlength="80" value="${escapeHtml(a.name || "")}" autocomplete="${i === 0 ? "name" : "off"}"></label>
     <label><span class="etq">Alergias o intolerancias <span class="opcional">(si no hay, déjalo vacío)</span></span><input class="campo a-allergies" maxlength="200" value="${escapeHtml(a.allergies || "")}" placeholder="Ej.: celiaquía, frutos secos, vegetariano…"></label>
   </div>`;
 }
 
-function readAttendees() {
-  return [...root.querySelectorAll(".attendee")].map(el => ({
-    name: el.querySelector(".a-name").value.trim(),
-    menu: el.querySelector(".a-menu").value,
-    allergies: el.querySelector(".a-allergies").value.trim()
-  }));
-}
-
-function readAnswers() {
+function readAnswers(ids) {
   const out = {};
-  QUESTIONS.forEach(q => {
+  QUESTIONS.filter(q => ids.includes(q.id)).forEach(q => {
     const name = "q-" + q.id;
     if (q.type === "radio") out[q.id] = root.querySelector(`input[name="${name}"]:checked`)?.value || "";
     else if (q.type === "checkbox") out[q.id] = [...root.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
-    else out[q.id] = document.getElementById(name).value.trim();
+    else out[q.id] = (document.getElementById(name)?.value || "").trim();
   });
   return out;
 }
+const setMsg = (t, k) => { const m = document.getElementById("msg"); m.textContent = t; m.className = "form-msg" + (k ? " " + k : ""); };
+const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
-async function renderForm(s) {
-  root.innerHTML = `<div class="tarjeta"><p>Cargando&hellip;</p></div>`;
-  let saved = null;
-  try { saved = await loadRsvp(); } catch (e) { console.error(e); }
+// ---------- 0. ¿Con cuenta o sin cuenta? ----------
+function renderChoice(s) {
+  let note = "";
+  if (s.user && s.profile?.status === "pending") note = `<p class="aviso">Tu cuenta todavía está pendiente de aprobación. Mientras tanto puedes confirmar sin cuenta.</p>`;
+  else if (s.user && (s.needsVerification || s.needsProfile)) note = `<p class="aviso">Te falta terminar de crear tu cuenta. Puedes <a href="cuenta.html">completarla</a> o confirmar sin cuenta.</p>`;
+  card(`
+    <h2>¿Cómo queréis confirmar?</h2>
+    <p>Podéis confirmar vuestra asistencia sin registraros. Crear una cuenta es <strong>totalmente voluntario</strong>: solo sirve para recibir las novedades de la boda y para que vuestras puntuaciones en los juegos cuenten.</p>
+    ${note}
+    <div class="eleccion">
+      <button class="btn" type="button" id="sin-cuenta">Confirmar sin cuenta</button>
+      ${s.user ? "" : '<a class="btn btn--ghost" href="cuenta.html">Iniciar sesión o crear cuenta</a>'}
+    </div>`);
+  document.getElementById("sin-cuenta").onclick = () => { mode = "invitado"; renderAttendance(); };
+}
 
-  const attending = saved?.attending || "";
-  const attendees = saved?.attendees?.length ? saved.attendees : [{ name: s.profile.realName, menu: "Adulto", allergies: "" }];
-  const answers = saved?.answers || {};
-
-  root.innerHTML = `
-  <form class="tarjeta formulario" id="rsvp-form" novalidate>
-    ${saved ? `<p class="aviso">Ya nos enviaste tu respuesta${saved.updatedAt ? " el " + formatDate(saved.updatedAt) : ""}. Puedes cambiarla cuando quieras y volver a guardar.</p>` : ""}
-    <fieldset class="bloque">
-      <legend>¿Vendréis?</legend>
-      <label class="op"><input type="radio" name="attending" value="si" ${attending === "si" ? "checked" : ""}> Sí, allí estaremos</label>
-      <label class="op"><input type="radio" name="attending" value="no" ${attending === "no" ? "checked" : ""}> No podremos ir</label>
-    </fieldset>
-
-    <div id="yes-part" class="formulario__parte" ${attending === "si" ? "" : "hidden"}>
-      <div class="sep">
-        <h2>¿Quiénes venís?</h2>
-        <p class="ayuda">Una ficha por persona, incluida tú o tú mismo. Así sabremos los menús y las alergias de cada uno.</p>
-        <div id="attendees" class="personas">${attendees.map(attendeeHtml).join("")}</div>
-        <p style="margin:18px 0 0;"><button type="button" class="btn btn--ghost" id="add">+ Añadir persona</button></p>
-      </div>
-      ${QUESTIONS.filter(q => q.id !== "comentarios").map(q => questionHtml(q, answers[q.id])).join("")}
+// ---------- 1. ¿Vendréis? ----------
+function renderAttendance() {
+  const prev = mode === "cuenta" ? saved?.attending : null;
+  card(`
+    ${prev ? `<p class="aviso">Ya nos enviaste tu respuesta${saved.updatedAt ? " el " + formatDate(saved.updatedAt) : ""}. Puedes cambiarla cuando quieras.</p>` : ""}
+    <h2 class="pregunta-grande">¿Vendréis?</h2>
+    <div class="eleccion eleccion--fila">
+      <button class="btn btn-respuesta${prev === "si" ? " elegida" : ""}" type="button" data-r="si">Sí, allí estaremos</button>
+      <button class="btn btn--ghost btn-respuesta${prev === "no" ? " elegida" : ""}" type="button" data-r="no">No podremos ir</button>
     </div>
-    ${QUESTIONS.filter(q => q.id === "comentarios").map(q => questionHtml(q, answers[q.id])).join("")}
+    ${mode === "invitado" ? `<p class="ayuda" style="text-align:center;">Estás confirmando sin cuenta. <button class="link-btn" type="button" id="volver-eleccion">Cambiar</button></p>` : ""}`);
+  root.querySelectorAll("[data-r]").forEach(b => b.onclick = () => b.dataset.r === "si" ? renderYes() : renderNo());
+  const back = document.getElementById("volver-eleccion");
+  if (back) back.onclick = () => renderChoice(session);
+}
 
+// ---------- 2a. Formulario del sí ----------
+function renderYes() {
+  const fromSaved = mode === "cuenta" && saved?.attending === "si";
+  const attendees = fromSaved && saved.attendees?.length ? saved.attendees
+    : [{ name: mode === "cuenta" ? session.profile.realName : "", allergies: "" }];
+  const answers = fromSaved ? (saved.answers || {}) : {};
+  const ids = QUESTIONS.map(q => q.id);
+
+  card(`
+    <p><button class="link-btn" type="button" id="atras">← Volver</button></p>
+    <h2>¡Qué alegría! Contadnos un poco más</h2>
+    ${mode === "invitado" ? `
+    <div class="sep" style="border-top:0; padding-top:0;">
+      <label class="etq" for="contacto">Email de contacto</label>
+      <p class="ayuda">Solo lo usaremos si tenemos que avisaros de algo.</p>
+      <input class="campo" id="contacto" type="email" maxlength="120" autocomplete="email">
+    </div>` : ""}
+    <div class="sep">
+      <h2>¿Quiénes venís?</h2>
+      <p class="ayuda">Una ficha por invitado, incluida tú o tú mismo. Así sabremos las alergias de cada uno.</p>
+      <div id="attendees" class="personas">${attendees.map(attendeeHtml).join("")}</div>
+      <p style="margin:18px 0 0;"><button type="button" class="btn btn--ghost" id="add">+ Añadir invitado</button></p>
+    </div>
+    ${QUESTIONS.map(q => questionHtml(q, answers[q.id])).join("")}
     <div class="acciones">
-      <button class="btn" type="submit" id="save" style="font-size:31px;">${saved ? "Guardar cambios" : "Enviar confirmación"}</button>
+      <button class="btn" type="button" id="save" style="font-size:31px;">${fromSaved ? "Guardar cambios" : "Enviar confirmación"}</button>
       <p class="form-msg" id="msg" role="status"></p>
-    </div>
-  </form>`;
+    </div>`);
 
-  const yesPart = document.getElementById("yes-part");
+  document.getElementById("atras").onclick = renderAttendance;
   const list = document.getElementById("attendees");
-  const msg = document.getElementById("msg");
-  const setMsg = (t, k) => { msg.textContent = t; msg.className = "form-msg" + (k ? " " + k : ""); };
-
   const renumber = () => {
-    [...list.children].forEach((el, i) => { el.querySelector(".persona__titulo").textContent = "PERSONA " + (i + 1); });
+    [...list.children].forEach((el, i) => { el.querySelector(".persona__titulo").textContent = "INVITADO " + (i + 1); });
     document.getElementById("add").hidden = list.children.length >= MAX_ATTENDEES;
   };
-  list.addEventListener("click", e => {
-    if (e.target.classList.contains("remove")) { e.target.closest(".attendee").remove(); renumber(); }
-  });
+  list.addEventListener("click", e => { if (e.target.classList.contains("remove")) { e.target.closest(".attendee").remove(); renumber(); } });
   document.getElementById("add").onclick = () => {
-    list.insertAdjacentHTML("beforeend", attendeeHtml({ menu: "Adulto" }, list.children.length));
+    list.insertAdjacentHTML("beforeend", attendeeHtml({}, list.children.length));
     renumber();
     list.lastElementChild.querySelector(".a-name").focus();
   };
   renumber();
 
-  root.querySelectorAll('input[name="attending"]').forEach(r => r.addEventListener("change", () => {
-    yesPart.hidden = root.querySelector('input[name="attending"]:checked')?.value !== "si";
-  }));
-
-  document.getElementById("rsvp-form").onsubmit = async e => {
-    e.preventDefault();
-    const att = root.querySelector('input[name="attending"]:checked')?.value;
-    if (!att) return setMsg("Dinos si vendréis o no.", "error");
-    const allAnswers = readAnswers();
-    let people = [], answersToSave = {};
-    if (att === "si") {
-      people = readAttendees();
-      if (people.some(p => !p.name)) return setMsg("Falta el nombre de alguna persona.", "error");
-      const missing = QUESTIONS.find(q => q.required && (Array.isArray(allAnswers[q.id]) ? !allAnswers[q.id].length : !allAnswers[q.id]));
-      if (missing) return setMsg(`Falta responder: «${missing.label}».`, "error");
-      answersToSave = allAnswers;
-    } else {
-      // Si no venís, solo guardamos los comentarios.
-      QUESTIONS.filter(q => q.id === "comentarios").forEach(q => { answersToSave[q.id] = allAnswers[q.id]; });
+  document.getElementById("save").onclick = async e => {
+    const btn = e.currentTarget;
+    const people = [...list.querySelectorAll(".attendee")].map(el => ({
+      name: el.querySelector(".a-name").value.trim(),
+      allergies: el.querySelector(".a-allergies").value.trim()
+    }));
+    if (people.some(p => !p.name)) return setMsg("Falta el nombre de algún invitado.", "error");
+    const ans = readAnswers(ids);
+    const missing = QUESTIONS.find(q => q.required && (Array.isArray(ans[q.id]) ? !ans[q.id].length : !ans[q.id]));
+    if (missing) return setMsg((EN() ? "Please answer: “" : "Falta responder: «") + L(missing, "label") + (EN() ? "”." : "»."), "error");
+    let email = "";
+    if (mode === "invitado") {
+      email = document.getElementById("contacto").value.trim();
+      if (!validEmail(email)) return setMsg("Escribe un email de contacto válido.", "error");
     }
-    const btn = document.getElementById("save");
     btn.disabled = true;
     try {
-      await saveRsvp({ attending: att, attendees: people, answers: answersToSave });
-      setMsg(att === "si" ? "¡Guardado! Gracias por confirmar. Puedes volver aquí y cambiarlo cuando quieras." : "Guardado. ¡Os echaremos de menos!", "ok");
-      btn.textContent = "Guardar cambios";
+      if (mode === "cuenta") {
+        await saveRsvp({ attending: "si", attendees: people, answers: ans });
+        saved = { attending: "si", attendees: people, answers: ans, updatedAt: null };
+      } else {
+        await saveGuestRsvp({ attending: "si", attendees: people, answers: ans, contactName: people[0].name, contactEmail: email });
+      }
+      renderDone("si");
     } catch (err) {
       console.error(err);
       setMsg(anyErrorText(err), "error");
-    } finally { btn.disabled = false; }
+      btn.disabled = false;
+    }
   };
 }
 
-onSession(s => {
-  const gate = gateMessage(s, "confirmar tu asistencia");
-  if (gate) root.innerHTML = `<div class="tarjeta">${gate}</div>`;
-  else renderForm(s);
+// ---------- 2b. Mensaje del no ----------
+function renderNo() {
+  const fromSaved = mode === "cuenta" && saved?.attending === "no";
+  const comentarios = QUESTIONS.find(q => q.id === "comentarios");
+  card(`
+    <p><button class="link-btn" type="button" id="atras">← Volver</button></p>
+    <h2>¡Qué pena! Os echaremos de menos</h2>
+    ${mode === "invitado" ? `
+    <div class="sep" style="border-top:0; padding-top:0;">
+      <label class="etq" for="quien">¿Quién nos escribe?</label>
+      <input class="campo" id="quien" maxlength="80" autocomplete="name" placeholder="Vuestros nombres">
+    </div>` : ""}
+    ${comentarios ? questionHtml(comentarios, fromSaved ? saved.answers?.comentarios : "") : ""}
+    <div class="acciones">
+      <button class="btn" type="button" id="save">Enviar respuesta</button>
+      <p class="form-msg" id="msg" role="status"></p>
+    </div>`);
+  document.getElementById("atras").onclick = renderAttendance;
+  document.getElementById("save").onclick = async e => {
+    const btn = e.currentTarget;
+    const ans = comentarios ? readAnswers(["comentarios"]) : {};
+    let who = "";
+    if (mode === "invitado") {
+      who = document.getElementById("quien").value.trim();
+      if (who.length < 2) return setMsg("Dinos vuestros nombres, para saber quién nos escribe.", "error");
+    }
+    btn.disabled = true;
+    try {
+      if (mode === "cuenta") {
+        await saveRsvp({ attending: "no", attendees: [], answers: ans });
+        saved = { attending: "no", attendees: [], answers: ans, updatedAt: null };
+      } else {
+        await saveGuestRsvp({ attending: "no", attendees: [], answers: ans, contactName: who, contactEmail: "" });
+      }
+      renderDone("no");
+    } catch (err) {
+      console.error(err);
+      setMsg(anyErrorText(err), "error");
+      btn.disabled = false;
+    }
+  };
+}
+
+// ---------- 3. Gracias ----------
+function renderDone(att) {
+  const change = mode === "cuenta"
+    ? `<p>Podéis cambiar vuestra respuesta cuando queráis desde esta misma página.</p>`
+    : `<p>Si necesitáis cambiar algo, volved a enviar el formulario: nos quedaremos con la respuesta más reciente.</p>`;
+  if (att === "si") {
+    card(`
+      <h2 class="pregunta-grande">¡Gracias por confirmar!</h2>
+      <p>Tenemos muchísimas ganas de celebrarlo con vosotros.</p>
+      ${change}
+      <h3 class="etiqueta" style="margin-top:12px;">QUIZÁS OS INTERESE…</h3>
+      <div class="eleccion eleccion--fila eleccion--envuelve">
+        <a class="btn btn--ghost btn--peq" href="viaje.html">Alojamiento</a>
+        <a class="btn btn--ghost btn--peq" href="detalles.html">Detalles</a>
+        <a class="btn btn--ghost btn--peq" href="galeria.html">Galería</a>
+        <a class="btn btn--ghost btn--peq" href="games.html">Juegos</a>
+      </div>
+      ${mode === "cuenta" ? '<p style="text-align:center;"><button class="link-btn" type="button" id="modificar">Modificar mi respuesta</button></p>' : ""}`);
+  } else {
+    card(`
+      <h2 class="pregunta-grande">¡Gracias por avisarnos!</h2>
+      <p>Os echaremos mucho de menos. Si os apetece, podéis pasar un rato con los juegos que hemos preparado en la web.</p>
+      ${change}
+      <div class="eleccion"><a class="btn" href="games.html">Ir a los juegos</a></div>
+      ${mode === "cuenta" ? '<p style="text-align:center;"><button class="link-btn" type="button" id="modificar">Modificar mi respuesta</button></p>' : ""}`);
+  }
+  const mod = document.getElementById("modificar");
+  if (mod) mod.onclick = renderAttendance;
+}
+
+// ---------- arranque ----------
+onSession(async s => {
+  session = s;
+  const key = configured + ":" + !!s.user + ":" + s.approved;
+  if (key === lastKey) return;           // no repintar a mitad de formulario
+  lastKey = key;
+  if (!configured) { card(`<p>La confirmación todavía no está activada en la web.</p>`); return; }
+  if (s.approved) {
+    mode = "cuenta";
+    card(`<p>Cargando&hellip;</p>`);
+    try { saved = await loadRsvp(); } catch (e) { console.error(e); saved = null; }
+    renderAttendance();
+  } else {
+    mode = null;
+    renderChoice(s);
+  }
 });
 </script>
 
 <script src="menu.js"></script>
+<script src="music.js"></script>
 <script type="module" src="auth.js"></script>
 </body>
 </html>

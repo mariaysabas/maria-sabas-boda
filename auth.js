@@ -28,6 +28,8 @@ let auth = null, db = null;
 if (configured) {
   const app = initializeApp(firebaseConfig);
   auth = getAuth(app);
+  // Emails de Firebase (verificación, contraseña) en el idioma de la web
+  if (window.I18N) auth.languageCode = window.I18N.lang;
   db = getFirestore(app);
 }
 export { auth, db };
@@ -289,6 +291,16 @@ export async function saveRsvp({ attending, attendees, answers }) {
   });
 }
 
+// Confirmación sin cuenta: se guarda en otra colección que cualquiera puede rellenar
+// pero solo los novios pueden leer (ver reglas: rsvpInvitados).
+export async function saveGuestRsvp({ attending, attendees, answers, contactName, contactEmail }) {
+  await addDoc(collection(db, "rsvpInvitados"), {
+    attending, attendees, answers, contactName, contactEmail,
+    lang: window.I18N && window.I18N.lang === "en" ? "en" : "es",
+    createdAt: serverTimestamp()
+  });
+}
+
 // ---------- puntuaciones de los juegos ----------
 export async function loadMyScores() {
   const snaps = await getDocs(collection(db, "users", auth.currentUser.uid, "scores"));
@@ -364,7 +376,8 @@ export function escapeHtml(s) {
 export function formatDate(ts) {
   const d = ts?.toDate ? ts.toDate() : (ts instanceof Date ? ts : null);
   if (!d) return "";
-  return d.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+  const loc = window.I18N && window.I18N.lang === "en" ? "en-GB" : "es-ES";
+  return d.toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric" });
 }
 
 // Bloque que muestran las páginas privadas cuando falta algo (sesión, aprobación...).

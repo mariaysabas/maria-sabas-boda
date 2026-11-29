@@ -537,3 +537,45 @@ h1, h2, h3, h4, h5, h6, strong, b, legend, th, label, button { font-weight: 400;
 /* Etiquetas pequeñas en Amatic SC: en peso 400 quedan demasiado finas a este tamaño,
    así que van en 700. Los títulos grandes en Amatic siguen en 400. */
 .tarjeta h2.etiqueta, .tarjeta h3.etiqueta, .panel h2.etiqueta, .panel h3.etiqueta { font-weight: 700; color: var(--rosa); line-height: 1.1; }
+
+/* ---------- Confirmación: elección y botones grandes ---------- */
+.eleccion { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 6px; }
+.eleccion--fila { flex-direction: row; justify-content: center; flex-wrap: wrap; }
+.eleccion--envuelve { gap: 12px; }
+.pregunta-grande { text-align: center; }
+.btn-respuesta { font-size: 31px; min-width: 260px; }
+.btn-respuesta.elegida { outline: 3px solid rgba(176, 74, 99, .55); outline-offset: 4px; }
+@media (max-width: 760px) { .btn-respuesta { min-width: 0; width: 100%; } }
+
+/* ---------- Detalles: información adicional plegable ---------- */
+.nota { font-size: 23px; opacity: .8; }
+.mas-info { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 30px; }
+.mas-info > summary { list-style: none; align-self: center; }
+.mas-info > summary::-webkit-details-marker { display: none; }
+.mas-info > summary::after { content: "▾"; margin-left: 10px; }
+.mas-info[open] > summary::after { content: "▴"; }
+.mas-info .rejilla { margin-top: 30px; }
+.mas-info .tarjeta { display: flex; flex-direction: column; gap: 6px; }
+.mas-info .tarjeta h3 { font-size: 36px; }
+.lista-sitios { margin: 4px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.lista-sitios a { color: var(--olive); }
+.lugar .aloj__acciones { margin-top: 8px; }
+.lugar .fila dd { max-width: 70%; }
+
+/* ---------- Idioma y música (botones del menú) ---------- */
+html.i18n-pending body { visibility: hidden; }
+.herramientas { display: flex; align-items: center; gap: 8px; }
+.nav-wide .herramientas { order: 99; margin-left: 10px; }
+.nav-narrow { align-items: center; gap: 10px; }
+.herramienta {
+  width: 44px; height: 44px; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--olive); background: rgba(255, 252, 244, .9); border: 2px solid var(--olive);
+  border-radius: 12px 6px 11px 7px / 7px 11px 6px 12px;
+  font-family: var(--f-etiqueta); font-weight: 700; font-size: 22px; letter-spacing: .08em; line-height: 1;
+}
+.herramienta:hover { background: rgba(107, 107, 33, .12); }
+.nav-narrow .herramienta { width: 48px; height: 48px; border-width: 3px; box-shadow: 3px 4px 0 rgba(107, 107, 33, .16); }
+[data-musica][aria-pressed="true"] .tachado { display: none; }
+[data-musica][aria-pressed="true"] { background: rgba(107, 107, 33, .14); }
+.musica-esperando [data-musica] { animation: latido 1.2s ease-in-out infinite; }
+@keyframes latido { 50% { transform: scale(1.08); } }
