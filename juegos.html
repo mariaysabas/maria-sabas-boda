@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juegos — María &amp; Sabas</title>
+<link rel="icon" href="assets/monograma.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@400&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
+</head>
+<body>
+
+<!-- Menú de escritorio -->
+<nav class="nav-wide" aria-label="Menú principal">
+  <a href="/">Inicio</a>
+  <a href="/detalles">Detalles</a>
+  <a href="/alojamiento">Alojamiento</a>
+  <a href="/galeria">Galería</a>
+  <a href="/juegos" aria-current="page">Juegos</a>
+  <a href="/confirmacion">Confirmación</a>
+  <a href="/contacto">Contacto</a>
+  <div class="herramientas"><button class="herramienta" type="button" data-idioma>EN</button><button class="herramienta" type="button" data-musica aria-pressed="false" aria-label="Poner música"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 18 V6 C 12.5 5, 16.5 4.2, 20 3.4 V15.5" stroke="#6B6B21" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="6.4" cy="18.2" rx="3.1" ry="2.5" fill="#6B6B21"/><ellipse cx="17.4" cy="15.7" rx="3.1" ry="2.5" fill="#6B6B21"/><path class="tachado" d="M3.5 3.5 C 9 9, 15 15, 20.5 20.5" stroke="#B04A63" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+</nav>
+
+<!-- Menú móvil -->
+<header class="nav-narrow">
+  <div class="herramientas"><button class="herramienta" type="button" data-idioma>EN</button><button class="herramienta" type="button" data-musica aria-pressed="false" aria-label="Poner música"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 18 V6 C 12.5 5, 16.5 4.2, 20 3.4 V15.5" stroke="#6B6B21" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="6.4" cy="18.2" rx="3.1" ry="2.5" fill="#6B6B21"/><ellipse cx="17.4" cy="15.7" rx="3.1" ry="2.5" fill="#6B6B21"/><path class="tachado" d="M3.5 3.5 C 9 9, 15 15, 20.5 20.5" stroke="#B04A63" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+  <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navlinks">
+    <svg class="icono-abrir" aria-hidden="true" width="26" height="22" viewBox="0 0 26 22" fill="none"><path d="M2 4 C 8 2, 16 5, 24 3" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/><path d="M2 11 C 9 9, 16 12, 24 10" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/><path d="M2 18 C 8 16, 17 19, 24 17" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/></svg>
+    <svg class="icono-cerrar" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 3 C 8 8, 14 14, 19 19" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/><path d="M19 3 C 14 8, 8 14, 3 19" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/></svg>
+  </button>
+  <nav class="nav-panel" id="navlinks" aria-label="Menú">
+    <a href="/">Inicio</a>
+    <a href="/detalles">Detalles</a>
+    <a href="/alojamiento">Alojamiento</a>
+    <a href="/galeria">Galería</a>
+    <a href="/juegos" aria-current="page">Juegos</a>
+    <a href="/confirmacion">Confirmación</a>
+    <a href="/contacto">Contacto</a>
+  </nav>
+</header>
+
+<main class="pagina">
+  <h1 class="titulo-pagina">JUEGOS</h1>
+  <div class="rejilla">
+    <a class="tarjeta juego" href="/trivia">
+      <span class="etiqueta">TRIVIA</span>
+      <h2>¿Cuánto nos conocéis?</h2>
+      <p>Preguntas sobre nosotros como pareja. A ver si prestabais atención.</p>
+    </a>
+    <a class="tarjeta juego" href="/trivia-bodas">
+      <span class="etiqueta">TRIVIA</span>
+      <h2>Trivia de bodas</h2>
+      <p>Tradiciones de boda de todo el mundo, curiosidades y alguna boda famosa. 4 opciones por pregunta.</p>
+    </a>
+    <a class="tarjeta juego" href="/wordle">
+      <span class="etiqueta">PALABRAS</span>
+      <h2>Wordle nupcial</h2>
+      <p>Adivina la palabra de 5 letras en 6 intentos. Todas relacionadas con nosotros y la boda.</p>
+    </a>
+    <a class="tarjeta juego" href="bridoku/">
+      <span class="etiqueta">LÓGICA</span>
+      <h2>Bridoku</h2>
+      <p>Sabas aparece muerto en plena boda. Coloca a los invitados en el plano y descubre quién estuvo a solas con él. Casos nuevos cada día.</p>
+    </a>
+    <a class="tarjeta juego" href="groom/">
+      <span class="etiqueta">ACCIÓN</span>
+      <h2>GROOM</h2>
+      <p>Sobrevive a oleadas de invitados zombi en la Catedral de Salamanca. Mejor en ordenador, con teclado y ratón.</p>
+    </a>
+    <div class="tarjeta juego tarjeta--pronto">
+      <span class="etiqueta">PRÓXIMAMENTE</span>
+      <h2>GeoGuessr de la pareja</h2>
+      <p>Adivina dónde se tomaron nuestras fotos.</p>
+    </div>
+    <div class="tarjeta juego tarjeta--pronto">
+      <span class="etiqueta">PRÓXIMAMENTE</span>
+      <h2>Novia a la fuga</h2>
+      <p>Un juego de habilidad, al estilo del dinosaurio de Chrome.</p>
+    </div>
+  </div>
+</main>
+
+
+<script src="menu.js"></script>
+<script src="music.js"></script>
+<script type="module" src="auth.js"></script>
+</body>
+</html>

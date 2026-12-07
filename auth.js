@@ -55,7 +55,7 @@ export function savedInviteCode() {
 // needsVerification: cuenta con email+contraseña cuyo email aún no está verificado
 // needsProfile: ha entrado pero todavía no ha elegido nombre de usuario
 // approved: perfil aprobado (por código de invitación o por vosotros)
-// isAdmin: puede abrir admin.html
+// isAdmin: puede abrir /admin
 const state = { ready: false, user: null, profile: null, needsVerification: false, needsProfile: false, approved: false, isAdmin: false };
 const listeners = new Set();
 
@@ -106,31 +106,31 @@ export async function refreshSession() {
 // Se añaden a los dos menús: el de escritorio (.nav-wide) y el panel del móvil (#navlinks).
 function renderNav() {
   if (!configured) return;
-  const here = location.pathname.split("/").pop() || "index.html";
+  const here = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "");
   const menus = [document.querySelector(".nav-wide"), document.getElementById("navlinks")].filter(Boolean);
   menus.forEach(menu => {
     let news = menu.querySelector('[data-nav="news"]');
     if (state.approved) {
       if (!news) {
         news = document.createElement("a");
-        news.href = "novedades.html";
+        news.href = "/novedades";
         news.dataset.nav = "news";
         news.textContent = "Novedades";
       }
       menu.appendChild(news);
-      if (here === "novedades.html") news.setAttribute("aria-current", "page");
+      if (here === "novedades") news.setAttribute("aria-current", "page");
     } else if (news) news.remove();
 
     let acc = menu.querySelector('[data-nav="account"]');
     if (!acc) {
       acc = document.createElement("a");
-      acc.href = "cuenta.html";
+      acc.href = "/cuenta";
       acc.dataset.nav = "account";
       acc.className = "nav-cuenta";
     }
     menu.appendChild(acc); // siempre el último
     acc.textContent = state.profile?.username || (state.user ? "Mi cuenta" : "Iniciar sesión");
-    if (here === "cuenta.html") acc.setAttribute("aria-current", "page"); else acc.removeAttribute("aria-current");
+    if (here === "cuenta") acc.setAttribute("aria-current", "page"); else acc.removeAttribute("aria-current");
   });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderNav); else renderNav();
@@ -159,7 +159,7 @@ export function errorText(e) {
 }
 
 // ---------- entrar / salir ----------
-const verifySettings = () => ({ url: location.origin + "/cuenta.html" });
+const verifySettings = () => ({ url: location.origin + "/cuenta" });
 
 export async function signInGoogle() {
   const provider = new GoogleAuthProvider();
@@ -334,7 +334,7 @@ window.weddingScores = {
     try {
       const r = await saveScore(game, points, won);
       if (r.saved) toast("Puntuación guardada en tu cuenta.");
-      else if (configured && r.reason === "anon") toast('<a href="cuenta.html">Inicia sesión</a> para guardar tus puntuaciones.', true);
+      else if (configured && r.reason === "anon") toast('<a href="/cuenta">Inicia sesión</a> para guardar tus puntuaciones.', true);
       else if (configured && r.reason === "pending") toast("Tu cuenta está pendiente de aprobación: esta puntuación no se ha guardado.");
     } catch (e) {
       console.error(e);
@@ -384,10 +384,10 @@ export function formatDate(ts) {
 // Devuelve null si el usuario puede ver la página.
 export function gateMessage(s, what) {
   if (!configured) return `<p>El inicio de sesión todavía no está activado en la web.</p>`;
-  if (!s.user) return `<p>Para ${what} necesitas iniciar sesión.</p><p><a class="btn" href="cuenta.html">Iniciar sesión</a></p>`;
-  if (s.needsVerification) return `<p>Antes de seguir, confirma tu email con el enlace que te hemos enviado.</p><p><a class="btn" href="cuenta.html">Ir a mi cuenta</a></p>`;
-  if (s.needsProfile) return `<p>Te falta completar tu perfil.</p><p><a class="btn" href="cuenta.html">Completar perfil</a></p>`;
+  if (!s.user) return `<p>Para ${what} necesitas iniciar sesión.</p><p><a class="btn" href="/cuenta">Iniciar sesión</a></p>`;
+  if (s.needsVerification) return `<p>Antes de seguir, confirma tu email con el enlace que te hemos enviado.</p><p><a class="btn" href="/cuenta">Ir a mi cuenta</a></p>`;
+  if (s.needsProfile) return `<p>Te falta completar tu perfil.</p><p><a class="btn" href="/cuenta">Completar perfil</a></p>`;
   if (s.profile?.status === "rejected") return `<p>Esta cuenta no tiene acceso. Si crees que es un error, escríbenos.</p>`;
-  if (!s.approved) return `<p>Tu cuenta está pendiente de aprobación. En cuanto la aprobemos podrás ${what}.</p><p>Si tienes el código de la invitación, puedes introducirlo en <a href="cuenta.html">tu cuenta</a> para entrar al momento.</p>`;
+  if (!s.approved) return `<p>Tu cuenta está pendiente de aprobación. En cuanto la aprobemos podrás ${what}.</p><p>Si tienes el código de la invitación, puedes introducirlo en <a href="/cuenta">tu cuenta</a> para entrar al momento.</p>`;
   return null;
 }

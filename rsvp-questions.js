@@ -1,4 +1,4 @@
-// Preguntas del formulario de confirmación (confirmacion.html). El panel de administración
+// Preguntas del formulario de confirmación (/confirmacion). El panel de administración
 // usa esta misma lista para los títulos de las columnas del Excel.
 
 // =================================================================

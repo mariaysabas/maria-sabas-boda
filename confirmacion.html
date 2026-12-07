@@ -16,13 +16,13 @@
 
 <!-- Menú de escritorio -->
 <nav class="nav-wide" aria-label="Menú principal">
-  <a href="index.html">Inicio</a>
-  <a href="historia.html">Nuestra Historia</a>
-  <a href="detalles.html">Detalles</a>
-  <a href="viaje.html">Alojamiento</a>
-  <a href="galeria.html">Galería</a>
-  <a href="games.html">Juegos</a>
-  <a href="confirmacion.html" aria-current="page">Confirmación</a>
+  <a href="/">Inicio</a>
+  <a href="/detalles">Detalles</a>
+  <a href="/alojamiento">Alojamiento</a>
+  <a href="/galeria">Galería</a>
+  <a href="/juegos">Juegos</a>
+  <a href="/confirmacion" aria-current="page">Confirmación</a>
+  <a href="/contacto">Contacto</a>
   <div class="herramientas"><button class="herramienta" type="button" data-idioma>EN</button><button class="herramienta" type="button" data-musica aria-pressed="false" aria-label="Poner música"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 18 V6 C 12.5 5, 16.5 4.2, 20 3.4 V15.5" stroke="#6B6B21" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="6.4" cy="18.2" rx="3.1" ry="2.5" fill="#6B6B21"/><ellipse cx="17.4" cy="15.7" rx="3.1" ry="2.5" fill="#6B6B21"/><path class="tachado" d="M3.5 3.5 C 9 9, 15 15, 20.5 20.5" stroke="#B04A63" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
 </nav>
 
@@ -34,13 +34,13 @@
     <svg class="icono-cerrar" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 3 C 8 8, 14 14, 19 19" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/><path d="M19 3 C 14 8, 8 14, 3 19" stroke="#6B6B21" stroke-width="3" stroke-linecap="round"/></svg>
   </button>
   <nav class="nav-panel" id="navlinks" aria-label="Menú">
-    <a href="index.html">Inicio</a>
-    <a href="historia.html">Nuestra Historia</a>
-    <a href="detalles.html">Detalles</a>
-    <a href="viaje.html">Alojamiento</a>
-    <a href="galeria.html">Galería</a>
-    <a href="games.html">Juegos</a>
-    <a href="confirmacion.html" aria-current="page">Confirmación</a>
+    <a href="/">Inicio</a>
+    <a href="/detalles">Detalles</a>
+    <a href="/alojamiento">Alojamiento</a>
+    <a href="/galeria">Galería</a>
+    <a href="/juegos">Juegos</a>
+    <a href="/confirmacion" aria-current="page">Confirmación</a>
+    <a href="/contacto">Contacto</a>
   </nav>
 </header>
 
@@ -138,14 +138,14 @@ const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 function renderChoice(s) {
   let note = "";
   if (s.user && s.profile?.status === "pending") note = `<p class="aviso">Tu cuenta todavía está pendiente de aprobación. Mientras tanto puedes confirmar sin cuenta.</p>`;
-  else if (s.user && (s.needsVerification || s.needsProfile)) note = `<p class="aviso">Te falta terminar de crear tu cuenta. Puedes <a href="cuenta.html">completarla</a> o confirmar sin cuenta.</p>`;
+  else if (s.user && (s.needsVerification || s.needsProfile)) note = `<p class="aviso">Te falta terminar de crear tu cuenta. Puedes <a href="/cuenta">completarla</a> o confirmar sin cuenta.</p>`;
   card(`
     <h2>¿Cómo queréis confirmar?</h2>
     <p>Podéis confirmar vuestra asistencia sin registraros. Crear una cuenta es <strong>totalmente voluntario</strong>: solo sirve para recibir las novedades de la boda y para que vuestras puntuaciones en los juegos cuenten.</p>
     ${note}
     <div class="eleccion">
       <button class="btn" type="button" id="sin-cuenta">Confirmar sin cuenta</button>
-      ${s.user ? "" : '<a class="btn btn--ghost" href="cuenta.html">Iniciar sesión o crear cuenta</a>'}
+      ${s.user ? "" : '<a class="btn btn--ghost" href="/cuenta">Iniciar sesión o crear cuenta</a>'}
     </div>`);
   document.getElementById("sin-cuenta").onclick = () => { mode = "invitado"; renderAttendance(); };
 }
@@ -297,10 +297,10 @@ function renderDone(att) {
       ${change}
       <h3 class="etiqueta" style="margin-top:12px;">QUIZÁS OS INTERESE…</h3>
       <div class="eleccion eleccion--fila eleccion--envuelve">
-        <a class="btn btn--ghost btn--peq" href="viaje.html">Alojamiento</a>
-        <a class="btn btn--ghost btn--peq" href="detalles.html">Detalles</a>
-        <a class="btn btn--ghost btn--peq" href="galeria.html">Galería</a>
-        <a class="btn btn--ghost btn--peq" href="games.html">Juegos</a>
+        <a class="btn btn--ghost btn--peq" href="/alojamiento">Alojamiento</a>
+        <a class="btn btn--ghost btn--peq" href="/detalles">Detalles</a>
+        <a class="btn btn--ghost btn--peq" href="/galeria">Galería</a>
+        <a class="btn btn--ghost btn--peq" href="/juegos">Juegos</a>
       </div>
       ${mode === "cuenta" ? '<p style="text-align:center;"><button class="link-btn" type="button" id="modificar">Modificar mi respuesta</button></p>' : ""}`);
   } else {
@@ -308,7 +308,7 @@ function renderDone(att) {
       <h2 class="pregunta-grande">¡Gracias por avisarnos!</h2>
       <p>Os echaremos mucho de menos. Si os apetece, podéis pasar un rato con los juegos que hemos preparado en la web.</p>
       ${change}
-      <div class="eleccion"><a class="btn" href="games.html">Ir a los juegos</a></div>
+      <div class="eleccion"><a class="btn" href="/juegos">Ir a los juegos</a></div>
       ${mode === "cuenta" ? '<p style="text-align:center;"><button class="link-btn" type="button" id="modificar">Modificar mi respuesta</button></p>' : ""}`);
   }
   const mod = document.getElementById("modificar");
