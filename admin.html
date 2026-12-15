@@ -82,14 +82,18 @@ async function loadAll() {
     return { uid: "g_" + d.id, source: "Sin cuenta", attending: x.attending, attendees: x.attendees || [], answers: x.answers || {},
              realName: x.contactName, email: x.contactEmail || "", username: "", updatedAt: x.createdAt, lang: x.lang };
   }).sort((a, b) => (toDate(b.updatedAt) || 0) - (toDate(a.updatedAt) || 0));
+  // Las respuestas antiguas enviadas desde una cuenta entran en la misma cuenta (por su email):
+  // también aquí cuenta solo la más reciente de cada persona.
+  const accountEmail = uid => (users.find(x => x.uid === uid)?.email || "");
+  const all = [...withAccount.map(x => ({ ...x, email: x.email || accountEmail(x.uid) })), ...guests]
+    .sort((a, b) => (toDate(b.updatedAt) || 0) - (toDate(a.updatedAt) || 0));
   const seen = new Set();
-  const latestGuests = guests.filter(x => {
-    const k = (x.email || x.realName || "").trim().toLowerCase();
+  rsvps = all.filter(x => {
+    const k = (x.email || x.realName || x.uid || "").trim().toLowerCase();
     if (seen.has(k)) return false;
     seen.add(k); return true;
   });
-  duplicatesHidden = guests.length - latestGuests.length;
-  rsvps = [...withAccount, ...latestGuests];
+  duplicatesHidden = all.length - rsvps.length;
   scores = sc.docs.map(d => ({ uid: d.ref.parent.parent.id, game: d.id, ...d.data() }));
   news = n.docs.map(d => ({ id: d.id, ...d.data() }));
 }
@@ -110,19 +114,18 @@ function summaryHtml() {
   const yes = rsvps.filter(r => r.attending === "si");
   const no = rsvps.filter(r => r.attending === "no");
   const people = yes.flatMap(r => r.attendees || []);
-  const noAccount = rsvps.filter(r => r.source === "Sin cuenta").length;
   const allergies = yes.flatMap(r => (r.attendees || []).filter(p => p.allergies).map(p => ({ who: p.name, what: p.allergies })));
   const transport = {};
   yes.forEach(r => {
     const t = answerText(r.answers?.transporte) || "Sin responder";
     transport[t] = (transport[t] || 0) + (r.attendees || []).length;
   });
-  const approvedNoAnswer = users.filter(u => u.status === "approved" && !rsvps.some(r => r.uid === u.uid));
+  const answeredEmails = new Set(rsvps.map(r => (r.email || "").toLowerCase()).filter(Boolean));
+  const approvedNoAnswer = users.filter(u => u.status === "approved" && !rsvps.some(r => r.uid === u.uid) && !answeredEmails.has((u.email || "").toLowerCase()));
 
   return `
   <div class="stats">
     <div class="stat"><div class="n">${people.length}</div><div class="l">Personas vienen</div></div>
-    <div class="stat"><div class="n">${noAccount}</div><div class="l">Respuestas sin cuenta</div></div>
     <div class="stat"><div class="n">${yes.length}</div><div class="l">Respuestas «sí»</div></div>
     <div class="stat"><div class="n">${no.length}</div><div class="l">Respuestas «no»</div></div>
     <div class="stat"><div class="n">${approvedNoAnswer.length}</div><div class="l">Aprobados sin responder</div></div>
@@ -131,7 +134,7 @@ function summaryHtml() {
   ${Object.keys(transport).length ? `<ul style="padding-left:18px;">${Object.entries(transport).map(([k, v]) => `<li>${escapeHtml(k)}: <strong>${v}</strong></li>`).join("")}</ul>` : "<p>Todavía no hay respuestas.</p>"}
   <h3>Alergias e intolerancias</h3>
   ${allergies.length ? `<ul style="padding-left:18px;">${allergies.map(a => `<li><strong>${escapeHtml(a.who)}</strong>: ${escapeHtml(a.what)}</li>`).join("")}</ul>` : "<p>Ninguna por ahora.</p>"}
-  ${duplicatesHidden ? `<p class="lead" style="margin-top:12px;">Hay ${duplicatesHidden} respuesta(s) sin cuenta repetidas: se muestra solo la más reciente de cada persona.</p>` : ""}
+  ${duplicatesHidden ? `<p class="lead" style="margin-top:12px;">Hay ${duplicatesHidden} respuesta(s) repetidas: se muestra solo la más reciente de cada persona.</p>` : ""}
   ${approvedNoAnswer.length ? `<h3>Aprobados que aún no han respondido</h3><p>${approvedNoAnswer.map(u => escapeHtml(u.realName)).join(", ")}</p>` : ""}`;
 }
 

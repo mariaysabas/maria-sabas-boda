@@ -648,3 +648,5 @@ html.i18n-pending body { visibility: hidden; }
 .marco-musica--listo { opacity: 1; pointer-events: auto; }
 html.con-marco, html.con-marco body { overflow: hidden; height: 100%; }
 html.con-marco body > :not(.marco-musica) { display: none !important; }
+
+.aviso--menores { margin-top: 22px; text-align: center; border-color: var(--rosa); color: var(--rosa); }
