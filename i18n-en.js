@@ -297,6 +297,7 @@ window.I18N_EN = {
   "CONFIRMACIÓN DE ASISTENCIA": "RSVP",
   "Por favor, confirma antes del [fecha límite]": "Please reply by [deadline]",
   "¿Cómo queréis confirmar?": "How would you like to RSVP?",
+  "IMPORTANTE": "IMPORTANT",
   "Por motivos de seguridad no se aceptará el ingreso a menores de edad.": "For safety reasons, no under-18s will be admitted.",
   "Podéis confirmar vuestra asistencia sin registraros. Crear una cuenta es <strong>totalmente voluntario</strong>: solo sirve para recibir las novedades de la boda y para que vuestras puntuaciones en los juegos cuenten.": "You can RSVP without signing up. Creating an account is <strong>completely optional</strong>: it's only for getting wedding news and for your game scores to count.",
   "Confirmar sin cuenta": "RSVP without an account",

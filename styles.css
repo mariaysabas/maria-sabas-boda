@@ -650,3 +650,5 @@ html.con-marco, html.con-marco body { overflow: hidden; height: 100%; }
 html.con-marco body > :not(.marco-musica) { display: none !important; }
 
 .aviso--menores { margin-top: 22px; text-align: center; border-color: var(--rosa); color: var(--rosa); }
+.aviso--menores p { margin: 0; }
+.aviso__titulo { display: block; margin-bottom: 4px; font-family: "Amatic SC", cursive; font-weight: 700; font-size: 30px; letter-spacing: .12em; color: var(--rosa); }
