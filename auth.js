@@ -316,30 +316,88 @@ export async function saveScore(game, points, won) {
   const max = game === "groom" ? 100000000 : 100;
   points = Math.max(0, Math.min(max, Math.round(points)));
   const ref = doc(db, "users", auth.currentUser.uid, "scores", game);
+  let best = points, newBest = true;
   await runTransaction(db, async tx => {
     const snap = await tx.get(ref);
     const d = snap.exists() ? snap.data() : { plays: 0, total: 0, best: 0, wins: 0 };
+    best = Math.max(d.best, points);
+    newBest = points > d.best;
     tx.set(ref, {
       game, username: state.profile.username,
-      plays: d.plays + 1, total: d.total + points, best: Math.max(d.best, points),
+      plays: d.plays + 1, total: d.total + points, best,
       wins: d.wins + (won ? 1 : 0), lastPlayed: serverTimestamp()
     });
   });
-  return { saved: true };
+  return { saved: true, best, newBest };
+}
+
+// ---------- clasificaciones ----------
+// La mejor puntuación de cada jugador en un juego, de mayor a menor. En una boda son pocas
+// filas, así que se leen todas de una vez con la misma consulta que usa /admin (no necesita
+// índices). Las reglas de Firestore tienen que dejar leer las puntuaciones a los visitantes:
+// si no, la consulta falla y el juego dice que la clasificación no está disponible.
+export async function loadLeaderboard(game) {
+  const snaps = await getDocs(collectionGroup(db, "scores"));
+  const rows = [];
+  snaps.forEach(s => {
+    const d = s.data();
+    if (s.id !== game || !d.username) return;
+    rows.push({ uid: s.ref.parent.parent.id, username: d.username, best: d.best || 0 });
+  });
+  rows.sort((a, b) => b.best - a.best || a.username.localeCompare(b.username));
+  return rows;
 }
 
 // Los juegos son scripts normales, no módulos: se lo dejamos a mano en window.
+// save() avisa con un mensaje en la esquina; con { quiet: true } no avisa y el juego lo muestra
+// a su manera (GROOM lo pone en su pantalla final). Devuelve lo que pasó.
+function scoreStatus() {
+  const s = state;
+  return {
+    configured, ready: s.ready, loggedIn: !!s.user, approved: s.approved,
+    needsVerification: s.needsVerification, needsProfile: s.needsProfile,
+    rejected: s.profile?.status === "rejected",
+    username: s.profile?.username || ""
+  };
+}
 window.weddingScores = {
-  async save(game, points, won) {
+  loginUrl: "/cuenta",
+  async save(game, points, won, opts) {
+    const quiet = !!(opts && opts.quiet);
     try {
       const r = await saveScore(game, points, won);
-      if (r.saved) toast("Puntuación guardada en tu cuenta.");
-      else if (configured && r.reason === "anon") toast('<a href="/cuenta">Inicia sesión</a> para guardar tus puntuaciones.', true);
-      else if (configured && r.reason === "pending") toast("Tu cuenta está pendiente de aprobación: esta puntuación no se ha guardado.");
+      if (!quiet) {
+        if (r.saved) toast("Puntuación guardada en tu cuenta.");
+        else if (configured && r.reason === "anon") toast('<a href="/cuenta">Inicia sesión</a> para guardar tus puntuaciones.', true);
+        else if (configured && r.reason === "pending") toast("Tu cuenta está pendiente de aprobación: esta puntuación no se ha guardado.");
+      }
+      return r;
     } catch (e) {
       console.error(e);
-      toast("No se pudo guardar la puntuación.");
+      if (!quiet) toast("No se pudo guardar la puntuación.");
+      return { saved: false, reason: "error" };
     }
+  },
+  // Estado de la sesión, para que el juego sepa qué decir: { configured, ready, loggedIn,
+  // approved, needsVerification, needsProfile, rejected, username }
+  status: scoreStatus,
+  // Llama a cb con el estado ahora (si ya se sabe) y cada vez que cambie: al iniciar sesión en
+  // otra pestaña, por ejemplo. Devuelve una función para dejar de escuchar.
+  onStatus(cb) { return onSession(() => cb(scoreStatus())); },
+  // Las `top` mejores puntuaciones, tu puesto, y en qué puesto quedaría `score` (por ejemplo,
+  // la partida que acabas de jugar sin haber iniciado sesión). Los empates comparten puesto.
+  async leaderboard(game, opts) {
+    const top = (opts && opts.top) || 5, score = opts && typeof opts.score === "number" ? opts.score : null;
+    const rows = await loadLeaderboard(game);
+    const me = auth?.currentUser?.uid || null;
+    const rankOf = v => 1 + rows.filter(r => r.best > v).length;
+    const mineRow = me ? rows.find(r => r.uid === me) : null;
+    return {
+      players: rows.length,
+      top: rows.slice(0, top).map(r => ({ rank: rankOf(r.best), username: r.username, best: r.best, me: r.uid === me })),
+      mine: mineRow ? { rank: rankOf(mineRow.best), username: mineRow.username, best: mineRow.best } : null,
+      scoreRank: score === null ? null : rankOf(score)
+    };
   }
 };
 
