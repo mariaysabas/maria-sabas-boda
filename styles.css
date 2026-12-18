@@ -652,3 +652,13 @@ html.con-marco body > :not(.marco-musica) { display: none !important; }
 .aviso--menores { margin-top: 22px; text-align: center; border-color: var(--rosa); color: var(--rosa); }
 .aviso--menores p { margin: 0; }
 .aviso__titulo { display: block; margin-bottom: 4px; font-family: "Amatic SC", cursive; font-weight: 700; font-size: 30px; letter-spacing: .12em; color: var(--rosa); }
+
+/* ---------- Nuestra historia: mapa ilustrado ---------- */
+.mapa-historia { margin: -6px auto 0; width: 100%; max-width: 780px; }
+.mapa-historia img { display: block; width: 100%; height: auto; }
+@media (max-width: 760px) { .mapa-historia { margin: -10px -12px 0; width: calc(100% + 24px); max-width: none; } }
+/* Página con fondo crema liso, sin la acuarela (Nuestra historia) */
+body.fondo-liso { background: var(--papel); }
+body.fondo-liso::before { display: none; }
+.mapa-historia__ayuda { display: none; text-align: center; font-size: 22px; color: var(--olive); margin-top: 8px; }
+@media (max-width: 760px) { .mapa-historia__ayuda { display: block; } }

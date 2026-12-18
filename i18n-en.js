@@ -441,6 +441,8 @@ window.I18N_EN = {
   // ---------- Visor de la galería y categorías de alojamiento ----------
   "Visor de fotos": "Photo viewer",
   "Contacto": "Contact",
+  "Toca el mapa para verlo en grande.": "Tap the map to see it full size.",
+  "Ver el mapa en grande": "See the map full size",
   "CONTACTO": "CONTACT",
   "Respuesta rápida": "Quick to reply",
   "Respuesta probable entre 1 y 10 semanas": "Likely to reply within 1 to 10 weeks",
