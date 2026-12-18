@@ -348,6 +348,35 @@ export async function loadLeaderboard(game) {
   return rows;
 }
 
+// Bridoku puntúa por caso resuelto sin ayuda (Fácil 100, Normal 250, Difícil 500, Experto 1000).
+// cases: { "2026-12-18_experto": 1000, ... } con todos los casos con puntos de ese dispositivo.
+// Cada caso se guarda una sola vez, así que repetir la subida (o jugar en otro móvil) no suma doble.
+// En users/{uid}/scores/bridoku: plays = casos con puntos, total = suma, best = el caso que más dio.
+const BRIDOKU_POINTS = new Set([100, 250, 500, 1000]);
+const BRIDOKU_KEY = /^\d{4}-\d\d-\d\d_(facil|normal|dificil|experto)$/;
+export async function syncBridokuCases(cases) {
+  if (!configured || !state.approved) throw { code: "permission-denied" };
+  const ref = doc(db, "users", auth.currentUser.uid, "scores", "bridoku");
+  return runTransaction(db, async tx => {
+    const snap = await tx.get(ref);
+    const merged = { ...((snap.exists() && snap.data().cases) || {}) };
+    let added = 0;
+    for (const [k, p] of Object.entries(cases || {})) {
+      if (BRIDOKU_KEY.test(k) && BRIDOKU_POINTS.has(p) && !(k in merged)) { merged[k] = p; added++; }
+    }
+    const vals = Object.values(merged);
+    const total = vals.reduce((a, b) => a + b, 0);
+    if (added) {
+      tx.set(ref, {
+        game: "bridoku", username: state.profile.username, cases: merged,
+        plays: vals.length, total, best: Math.max(0, ...vals), wins: vals.length,
+        lastPlayed: serverTimestamp()
+      });
+    }
+    return { added, total };
+  });
+}
+
 // Los juegos son scripts normales, no módulos: se lo dejamos a mano en window.
 // save() avisa con un mensaje en la esquina; con { quiet: true } no avisa y el juego lo muestra
 // a su manera (GROOM lo pone en su pantalla final). Devuelve lo que pasó.
