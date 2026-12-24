@@ -88,6 +88,14 @@ img { max-width: 100%; }
   .nav-wide { display: none; }
   .nav-narrow { display: flex; }
 }
+/* Pantallas medianas: enlaces algo más juntos para que quepan en una línea */
+@media (min-width: 761px) and (max-width: 1439px) {
+  .nav-wide { gap: 4px; padding-left: 16px; padding-right: 16px; }
+  .nav-wide a { padding: 6px 9px; }
+}
+/* Si aun así no caben, menu.js pone el menú de tres rayas */
+html.menu-compacto .nav-wide { display: none; }
+html.menu-compacto .nav-narrow { display: flex; }
 
 /* ---------- Estructura de página ---------- */
 .pagina { max-width: 1180px; margin: 0 auto; padding: 48px 24px 72px;
