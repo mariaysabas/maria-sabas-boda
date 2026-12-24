@@ -136,7 +136,6 @@ img { max-width: 100%; }
 .tarjeta p { margin: 4px 0 0; }
 .tarjeta--rosa { border-color: var(--rosa); box-shadow: 6px 7px 0 rgba(176, 74, 99, .18); }
 .tarjeta--rosa h2, .tarjeta--rosa h3 { color: var(--rosa); }
-.tarjeta--pronto { background: rgba(255, 252, 244, .55); border: 3px dashed var(--oro); box-shadow: none; }
 
 /* Filas centradas: si en la última fila quedan menos de tres tarjetas, van al centro. */
 .rejilla { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; }
@@ -245,10 +244,6 @@ body.sin-scroll { overflow: hidden; }
 .fila dt { font-family: var(--f-etiqueta); font-weight: 700; font-size: 25px; letter-spacing: .18em; color: var(--rosa); }
 .fila dd { margin: 0; font-size: 27px; text-align: right; }
 
-/* ---------- Juegos ---------- */
-.juego { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; transition: transform .15s; }
-.juego:hover { transform: rotate(-1deg) translateY(-3px); }
-.juego .etiqueta { font-size: 27px; }
 
 /* ---------- Formulario de confirmación ---------- */
 .campo { display: block; width: 100%; min-height: 48px; padding: 6px 14px; font-family: var(--f-texto); font-size: 25px;

@@ -9,10 +9,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@400&display=swap">
 <link rel="stylesheet" href="styles.css">
+<link rel="preload" href="assets/juegos/boda-pixel-mano.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="juegos.css">
+<noscript><style>.px-escena, .px-texto, .px-pie--comic { display: none !important; } .px-final { display: block !important; }</style></noscript>
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
 </head>
-<body>
+<body class="juegos-pixel">
 
 <!-- Menú de escritorio -->
 <nav class="nav-wide" aria-label="Menú principal">
@@ -46,25 +49,58 @@
   </nav>
 </header>
 
-<main class="pagina">
-  <h1 class="titulo-pagina">JUEGOS</h1>
-  <div class="rejilla">
-    <a class="tarjeta juego" href="bridoku/">
-      <span class="etiqueta">LÓGICA</span>
-      <h2>Bridoku</h2>
-      <p>Sabas aparece muerto en plena boda. Coloca a los invitados en el plano y descubre quién estuvo a solas con él. Casos nuevos cada día.</p>
-    </a>
-    <a class="tarjeta juego" href="groom/">
-      <span class="etiqueta">ACCIÓN</span>
-      <h2>GROOM</h2>
-      <p>Sobrevive a oleadas de invitados zombi en la Catedral de Salamanca. Mejor en ordenador, con teclado y ratón.</p>
-    </a>
-  </div>
+<main class="px-pagina">
+  <h1 class="px-titulo">JUEGOS</h1>
+  <section class="px-comic" data-fase="comic" aria-label="Cómic de la boda">
+    <div class="px-marco">
+      <div class="px-escena">
+      <img class="px-plano visible" src="assets/juegos/01-catedral.webp" alt="La torre de la Catedral Vieja de Salamanca bajo un cielo azul" style="--foco:5%">
+      <img class="px-plano" data-src="assets/juegos/02-ceremonia.webp" alt="La ceremonia vista desde el fondo, con los novios ante el altar" style="--foco:50%">
+      <img class="px-plano" data-src="assets/juegos/03-invitados.webp" alt="Los invitados escuchan sentados en los bancos" style="--foco:62%">
+      <img class="px-plano" data-src="assets/juegos/04-novios.webp" alt="María y Sabas se dan la mano ante el cura" style="--foco:50%">
+      <img class="px-plano" data-src="assets/juegos/05-sabas.webp" alt="Sabas sonríe" style="--foco:76%">
+      <div class="px-plano px-doble">
+        <div class="px-capa px-capa--linea"></div>
+        <div class="px-capa px-capa--a"><img data-src="assets/juegos/06a-sorpresa.webp" alt="Los invitados se tapan la boca, horrorizados"></div>
+        <div class="px-capa px-capa--b"><img data-src="assets/juegos/06b-virgen.webp" alt="La Virgen de la Vega, también horrorizada"></div>
+      </div>
+      <img class="px-plano" data-src="assets/juegos/07-maria.webp" alt="María, con lágrimas en los ojos" style="--foco:42%">
+      <img class="px-plano" data-src="assets/juegos/08-pasillo.webp" alt="María se aleja corriendo por el pasillo mientras Sabas intenta detenerla" style="--foco:62%">
+      <img class="px-plano" data-src="assets/juegos/09-puerta.webp" alt="María abre las puertas de la catedral hacia la luz" style="--foco:52%">
+        <button class="px-avanzar" type="button" tabindex="-1" aria-label="Avanzar"></button>
+      </div>
+      <div class="px-final" data-sel="">
+        <div class="px-capa px-capa--linea"></div>
+        <a class="px-capa px-capa--a px-juego" data-juego="bridoku" href="bridoku/">
+          <img data-src="assets/juegos/10-bridoku.webp" alt="La novia, furiosa, escribe en su cuaderno mientras imagina al novio atado a una silla">
+          <span class="px-rotulo"><span class="px-nombre" data-no-i18n>BRIDOKU</span><span class="px-jugar"><span>Jugar</span> <svg aria-hidden="true" width="20" height="28" viewBox="0 0 5 7" shape-rendering="crispEdges"><path d="M0 0h2v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-2z" fill="#F8F3E3"/></svg></span></span>
+        </a>
+        <a class="px-capa px-capa--b px-juego" data-juego="groom" href="groom/">
+          <img data-src="assets/juegos/10-groom.webp" alt="El novio, de espaldas en la puerta de la catedral, frente a todos los invitados enfadados">
+          <span class="px-rotulo"><span class="px-nombre" data-no-i18n>GROOM</span><span class="px-jugar"><span>Jugar</span> <svg aria-hidden="true" width="20" height="28" viewBox="0 0 5 7" shape-rendering="crispEdges"><path d="M0 0h2v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-2z" fill="#F8F3E3"/></svg></span><span class="px-solopc">Solo en PC</span></span>
+        </a>
+      </div>
+    </div>
+    <button class="px-texto" type="button" data-no-i18n>
+      <span class="px-lineas"></span>
+      <span class="px-siguiente"><span>Siguiente</span> <svg aria-hidden="true" width="15" height="21" viewBox="0 0 5 7" shape-rendering="crispEdges"><path d="M0 0h2v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-2z" fill="#3F3F12"/></svg></span>
+    </button>
+    <div class="px-pie px-pie--comic">
+      <button class="px-enlace" type="button" data-anterior>Anterior</button>
+      <span class="px-puntos" aria-hidden="true"></span>
+      <button class="px-boton" type="button" data-saltar aria-label="Saltar el cómic e ir a los juegos"><span>Saltar</span> <svg aria-hidden="true" width="30" height="21" viewBox="0 0 10 7" shape-rendering="crispEdges"><path d="M0 0h2v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-2zM5 0h2v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-2z" fill="#F8F3E3"/></svg></button>
+    </div>
+    <div class="px-pie px-pie--final">
+      <p data-pie aria-live="polite" data-no-i18n>Elige un juego</p>
+      <button class="px-enlace" type="button" data-repetir>Ver el cómic otra vez</button>
+    </div>
+  </section>
 </main>
 
 
 <script src="menu.js"></script>
 <script src="music.js"></script>
+<script src="juegos.js"></script>
 <script type="module" src="auth.js"></script>
 </body>
 </html>
